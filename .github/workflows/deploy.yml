@@ -26,14 +26,10 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies
+     - name: Install dependencies
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci --legacy-peer-deps
-          else
-            npm install --legacy-peer-deps
-          fi
-
+          npm install --legacy-peer-deps
+          node -e "require.resolve('react-is')" || npm install --no-save --legacy-peer-deps react-is
       - name: Run unit & integration tests
         run: npm test
 
