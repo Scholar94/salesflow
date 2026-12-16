@@ -5,7 +5,7 @@ import { exportTableToExcel, generateQrDataUrl } from '../../services/documentSe
 import { saveTenantEntity } from '../../services/erpService';
 import { useAppStore } from '../../store/useAppStore';
 import { Product, ProductVariant } from '../../types/erp';
-import { formatCurrency, generateId } from '../../utils/calculations';
+import { formatCurrency, generateId, hasRolePermission } from '../../utils/calculations';
 
 export const ProductsPage: React.FC = () => {
   const {
@@ -18,6 +18,17 @@ export const ProductsPage: React.FC = () => {
     refreshWorkspaceData,
   } = useAppStore();
   const currency = activeTenant?.baseCurrency || 'NGN';
+  const role = activeMembership?.role;
+  const permissions = activeMembership?.permissions;
+  const canManageCatalog =
+    hasRolePermission(role, 'approve', permissions) ||
+    hasRolePermission(role, 'system_settings', permissions) ||
+    role === 'inventory_manager' ||
+    role === 'storekeeper' ||
+    role === 'procurement_officer';
+  const canViewCost =
+    hasRolePermission(role, 'finance_access', permissions) || canManageCatalog;
+  const canExport = hasRolePermission(role, 'export', permissions);
 
   const [search, setSearch] = useState('');
   const [catFilter, setCatFilter] = useState('All');
@@ -151,7 +162,7 @@ export const ProductsPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeTenant) return;
+    if (!activeTenant || !canManageCatalog) return;
     const now = new Date().toISOString();
     const uid = firebaseUser?.uid || activeMembership?.userId || 'user';
     const defaultBranch = branches[0]?.id || 'default';
@@ -194,34 +205,38 @@ export const ProductsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() =>
-              exportTableToExcel(
-                'Products',
-                'product-catalog',
-                filtered.map((p) => ({
-                  Name: p.name,
-                  SKU: p.sku,
-                  Barcode: p.barcode,
-                  Category: p.category,
-                  CostPrice: p.costPrice,
-                  RetailPrice: p.retailPrice,
-                  WholesalePrice: p.wholesalePrice,
-                  Stock: p.currentStock,
-                  ReorderLevel: p.reorderLevel,
-                }))
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <FileDown className="w-3.5 h-3.5" /> Export Excel
-          </button>
-          <button
-            onClick={openAdd}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#246BFD] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-          >
-            <Plus className="w-3.5 h-3.5" /> Add Product
-          </button>
+          {canExport && (
+            <button
+              onClick={() =>
+                exportTableToExcel(
+                  'Products',
+                  'product-catalog',
+                  filtered.map((p) => ({
+                    Name: p.name,
+                    SKU: p.sku,
+                    Barcode: p.barcode,
+                    Category: p.category,
+                    ...(canViewCost ? { CostPrice: p.costPrice } : {}),
+                    RetailPrice: p.retailPrice,
+                    WholesalePrice: p.wholesalePrice,
+                    Stock: p.currentStock,
+                    ReorderLevel: p.reorderLevel,
+                  }))
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <FileDown className="w-3.5 h-3.5" /> Export Excel
+            </button>
+          )}
+          {canManageCatalog && (
+            <button
+              onClick={openAdd}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#246BFD] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Product
+            </button>
+          )}
         </div>
       </div>
 
@@ -252,7 +267,7 @@ export const ProductsPage: React.FC = () => {
                 <th className="px-4 py-3 font-medium">Product</th>
                 <th className="px-4 py-3 font-medium">SKU / Barcode</th>
                 <th className="px-4 py-3 font-medium">Category</th>
-                <th className="px-4 py-3 font-medium text-right">Cost</th>
+                {canViewCost && <th className="px-4 py-3 font-medium text-right">Cost</th>}
                 <th className="px-4 py-3 font-medium text-right">Retail</th>
                 <th className="px-4 py-3 font-medium text-right">Stock</th>
                 <th className="px-4 py-3 font-medium text-right">Actions</th>
@@ -289,9 +304,11 @@ export const ProductsPage: React.FC = () => {
                     <div className="text-[11px] text-slate-400">{p.barcode}</div>
                   </td>
                   <td className="px-4 py-3">{p.category}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">
-                    {formatCurrency(p.costPrice, currency)}
-                  </td>
+                  {canViewCost && (
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">
+                      {formatCurrency(p.costPrice, currency)}
+                    </td>
+                  )}
                   <td className="px-4 py-3 text-right font-mono tabular-nums font-semibold">
                     {formatCurrency(p.retailPrice, currency)}
                   </td>
@@ -313,9 +330,11 @@ export const ProductsPage: React.FC = () => {
                     >
                       <Barcode className="w-3.5 h-3.5" /> Label
                     </button>
-                    <button onClick={() => openEdit(p)} className="text-slate-600 dark:text-slate-300 hover:underline">
-                      Edit
-                    </button>
+                    {canManageCatalog && (
+                      <button onClick={() => openEdit(p)} className="text-slate-600 dark:text-slate-300 hover:underline">
+                        Edit
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

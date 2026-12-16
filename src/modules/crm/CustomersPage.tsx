@@ -17,7 +17,7 @@ import { exportTableToExcel, parseCsvText } from '../../services/documentService
 import { saveTenantEntity } from '../../services/erpService';
 import { useAppStore } from '../../store/useAppStore';
 import { Customer, CustomerCategory, CustomerNote, PaymentMethodType, Sale } from '../../types/erp';
-import { formatCurrency, formatDate, generateId } from '../../utils/calculations';
+import { formatCurrency, formatDate, generateId, hasRolePermission } from '../../utils/calculations';
 
 const CATEGORIES: CustomerCategory[] = [
   'Retail',
@@ -40,6 +40,22 @@ export const CustomersPage: React.FC = () => {
   } = useAppStore();
 
   const currency = activeTenant?.baseCurrency || 'NGN';
+  const role = activeMembership?.role;
+  const permissions = activeMembership?.permissions;
+  const canExport = hasRolePermission(role, 'export', permissions);
+  const canImport =
+    hasRolePermission(role, 'approve', permissions) ||
+    hasRolePermission(role, 'system_settings', permissions);
+  const canArchive =
+    hasRolePermission(role, 'delete', permissions) ||
+    hasRolePermission(role, 'approve', permissions) ||
+    hasRolePermission(role, 'system_settings', permissions);
+  const canCollectDebt = hasRolePermission(role, 'receive_customer_payments', permissions);
+  const canSetCreditLimit =
+    hasRolePermission(role, 'override_credit_limits', permissions) ||
+    hasRolePermission(role, 'approve_credit_sales', permissions) ||
+    hasRolePermission(role, 'finance_access', permissions) ||
+    hasRolePermission(role, 'system_settings', permissions);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [showArchived, setShowArchived] = useState(false);
@@ -124,10 +140,16 @@ export const CustomersPage: React.FC = () => {
     if (!activeTenant) return;
     const now = new Date().toISOString();
     const uid = firebaseUser?.uid || activeMembership?.userId || 'user';
+    const safeCreditLimit = canSetCreditLimit
+      ? Number(form.creditLimit) || 0
+      : editing
+        ? editing.creditLimit
+        : 0;
     const record: Customer = editing
       ? {
           ...editing,
           ...form,
+          creditLimit: safeCreditLimit,
           updatedAt: now,
           updatedBy: uid,
         }
@@ -135,6 +157,7 @@ export const CustomersPage: React.FC = () => {
           id: generateId('cust'),
           tenantId: activeTenant.id,
           ...form,
+          creditLimit: safeCreditLimit,
           outstandingBalance: 0,
           loyaltyPoints: 0,
           loyaltyTier: 'Bronze',
@@ -270,41 +293,47 @@ export const CustomersPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv"
-            onChange={handleCsvImport}
-            className="hidden"
-          />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <FileUp className="w-3.5 h-3.5" /> Import CSV
-          </button>
-          <button
-            onClick={() =>
-              exportTableToExcel(
-                'Customers',
-                'customers-directory',
-                filtered.map((c) => ({
-                  Name: c.fullName,
-                  Company: c.companyName || '',
-                  Phone: c.phone,
-                  Email: c.email || '',
-                  Category: c.category,
-                  City: c.city || '',
-                  TotalPurchases: c.totalPurchases,
-                  OutstandingBalance: c.outstandingBalance,
-                  LoyaltyPoints: c.loyaltyPoints,
-                }))
-              )
-            }
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-          >
-            <FileDown className="w-3.5 h-3.5" /> Export Excel
-          </button>
+          {canImport && (
+            <>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv"
+                onChange={handleCsvImport}
+                className="hidden"
+              />
+              <button
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <FileUp className="w-3.5 h-3.5" /> Import CSV
+              </button>
+            </>
+          )}
+          {canExport && (
+            <button
+              onClick={() =>
+                exportTableToExcel(
+                  'Customers',
+                  'customers-directory',
+                  filtered.map((c) => ({
+                    Name: c.fullName,
+                    Company: c.companyName || '',
+                    Phone: c.phone,
+                    Email: c.email || '',
+                    Category: c.category,
+                    City: c.city || '',
+                    TotalPurchases: c.totalPurchases,
+                    OutstandingBalance: c.outstandingBalance,
+                    LoyaltyPoints: c.loyaltyPoints,
+                  }))
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+            >
+              <FileDown className="w-3.5 h-3.5" /> Export Excel
+            </button>
+          )}
           <button
             onClick={openAdd}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#246BFD] px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
@@ -398,19 +427,21 @@ export const CustomersPage: React.FC = () => {
                     <button onClick={() => openEdit(c)} className="text-slate-600 dark:text-slate-300 hover:underline">
                       Edit
                     </button>
-                    <button
-                      onClick={async () => {
-                        await saveTenantEntity(
-                          'customers',
-                          { ...c, status: c.status === 'active' ? 'archived' : 'active' },
-                          'set'
-                        );
-                        await refreshWorkspaceData();
-                      }}
-                      className="text-slate-400 hover:text-[#DC3545]"
-                    >
-                      {c.status === 'active' ? 'Archive' : 'Restore'}
-                    </button>
+                    {canArchive && (
+                      <button
+                        onClick={async () => {
+                          await saveTenantEntity(
+                            'customers',
+                            { ...c, status: c.status === 'active' ? 'archived' : 'active' },
+                            'set'
+                          );
+                          await refreshWorkspaceData();
+                        }}
+                        className="text-slate-400 hover:text-[#DC3545]"
+                      >
+                        {c.status === 'active' ? 'Archive' : 'Restore'}
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -485,9 +516,10 @@ export const CustomersPage: React.FC = () => {
                 <label className="block font-medium mb-1">Credit Limit ({currency})</label>
                 <input
                   type="number"
-                  value={form.creditLimit}
+                  disabled={!canSetCreditLimit}
+                  value={canSetCreditLimit ? form.creditLimit : editing ? editing.creditLimit : 0}
                   onChange={(e) => setForm({ ...form, creditLimit: Number(e.target.value) })}
-                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono"
+                  className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono disabled:opacity-60"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -579,7 +611,7 @@ export const CustomersPage: React.FC = () => {
               Open Full Statement, Advance Deposits & Store Credit Wallets
             </Link>
 
-            {selectedCustomer.outstandingBalance > 0 && (
+            {canCollectDebt && selectedCustomer.outstandingBalance > 0 && (
               <form onSubmit={handleRecordPayment} className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
                 <div className="font-semibold flex items-center gap-1.5">
                   <Wallet className="w-4 h-4 text-[#15B88A]" /> Record Customer Debt Repayment

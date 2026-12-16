@@ -48,7 +48,7 @@ import { resetDemoWorkspace } from '../services/demoSeed';
 import { saveTenantEntity } from '../services/erpService';
 import { useAppStore } from '../store/useAppStore';
 import { RoleKey } from '../types/erp';
-import { formatCurrency } from '../utils/calculations';
+import { canAccessModule, formatCurrency } from '../utils/calculations';
 
 interface NavSection {
   title: string;
@@ -188,16 +188,30 @@ export const AppLayout: React.FC<{
     const base = activeTenant?.enabledModules?.length
       ? activeTenant.enabledModules
       : PACKAGE_TIERS[tier]?.modules || PACKAGE_TIERS.enterprise.modules;
-    return new Set([...base, 'dashboard', 'settings', 'help']);
+    return new Set([...base, 'dashboard', 'help']);
   }, [activeTenant]);
+
+  const roleKey = (activeMembership?.role as RoleKey) || 'business_owner';
+  const isBranchScopedRole = Boolean(
+    ROLE_DEFINITIONS[roleKey]?.branchScoped && activeMembership?.branchIds && activeMembership.branchIds.length > 0
+  );
+  const visibleBranches = useMemo(() => {
+    if (!isBranchScopedRole) return branches;
+    const allowedIds = new Set(activeMembership?.branchIds || []);
+    return branches.filter((b) => allowedIds.has(b.id));
+  }, [branches, isBranchScopedRole, activeMembership?.branchIds]);
 
   const visibleSections = useMemo(
     () =>
       NAV_SECTIONS.map((sec) => ({
         ...sec,
-        items: sec.items.filter((item) => allowedModules.has(item.moduleKey)),
+        items: sec.items.filter(
+          (item) =>
+            allowedModules.has(item.moduleKey) &&
+            canAccessModule(item.moduleKey, activeMembership?.role, activeMembership?.permissions)
+        ),
       })).filter((sec) => sec.items.length > 0),
-    [allowedModules]
+    [allowedModules, activeMembership?.role, activeMembership?.permissions]
   );
 
   return (
@@ -259,16 +273,18 @@ export const AppLayout: React.FC<{
               </button>
             )}
           </div>
-          {branches.length > 0 && (
+          {visibleBranches.length > 0 && (
             <select
-              value={activeBranchId}
+              value={isBranchScopedRole && activeBranchId === 'all' ? visibleBranches[0]?.id || 'all' : activeBranchId}
               onChange={(e) => setActiveBranchId(e.target.value)}
               className="w-full bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none"
             >
-              <option value="all" className="text-slate-900">
-                All Branches (Consolidated)
-              </option>
-              {branches.map((b) => (
+              {!isBranchScopedRole && (
+                <option value="all" className="text-slate-900">
+                  All Branches (Consolidated)
+                </option>
+              )}
+              {visibleBranches.map((b) => (
                 <option key={b.id} value={b.id} className="text-slate-900">
                   {b.name} ({b.code})
                 </option>

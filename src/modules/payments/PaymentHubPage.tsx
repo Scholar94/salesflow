@@ -92,6 +92,9 @@ export const PaymentHubPage: React.FC<{ initialTab?: HubTab }> = ({ initialTab =
 
   const canReconcile = hasRolePermission(role, 'reconcile_payments', permissions);
   const canReverse = hasRolePermission(role, 'reverse_payments', permissions);
+  const canManageMethods =
+    hasRolePermission(role, 'system_settings', permissions) ||
+    hasRolePermission(role, 'finance_access', permissions);
 
   const [tab, setTab] = useState<HubTab>(initialTab);
   const [reportType, setReportType] = useState<ReportType>('payment_method');
@@ -400,7 +403,7 @@ export const PaymentHubPage: React.FC<{ initialTab?: HubTab }> = ({ initialTab =
 
   const handleAddCustomMethod = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeTenant || !newMethodName.trim()) return;
+    if (!activeTenant || !canManageMethods || !newMethodName.trim()) return;
     const now = new Date().toISOString();
     const rec: CustomPaymentMethod = {
       id: generateId('pm'),
@@ -830,45 +833,49 @@ export const PaymentHubPage: React.FC<{ initialTab?: HubTab }> = ({ initialTab =
         <div className="space-y-5 text-xs">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
             <h3 className="text-sm font-bold">Configurable Payment Methods</h3>
-            <form onSubmit={handleAddCustomMethod} className="flex flex-wrap items-center gap-2">
-              <input
-                required
-                value={newMethodName}
-                onChange={(e) => setNewMethodName(e.target.value)}
-                placeholder="Method Name (e.g. Corporate Cheque, Voucher)"
-                className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2"
-              />
-              <input
-                value={newMethodCode}
-                onChange={(e) => setNewMethodCode(e.target.value)}
-                placeholder="Code (e.g. CHQ)"
-                className="w-28 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono uppercase"
-              />
-              <label className="flex items-center gap-1.5">
+            {canManageMethods && (
+              <form onSubmit={handleAddCustomMethod} className="flex flex-wrap items-center gap-2">
                 <input
-                  type="checkbox"
-                  checked={newMethodRequiresRef}
-                  onChange={(e) => setNewMethodRequiresRef(e.target.checked)}
+                  required
+                  value={newMethodName}
+                  onChange={(e) => setNewMethodName(e.target.value)}
+                  placeholder="Method Name (e.g. Corporate Cheque, Voucher)"
+                  className="flex-1 min-w-[200px] rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2"
                 />
-                Require Ref #
-              </label>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#246BFD] text-white font-semibold"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Method
-              </button>
-            </form>
+                <input
+                  value={newMethodCode}
+                  onChange={(e) => setNewMethodCode(e.target.value)}
+                  placeholder="Code (e.g. CHQ)"
+                  className="w-28 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3 py-2 font-mono uppercase"
+                />
+                <label className="flex items-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    checked={newMethodRequiresRef}
+                    onChange={(e) => setNewMethodRequiresRef(e.target.checked)}
+                  />
+                  Require Ref #
+                </label>
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1 px-4 py-2 rounded-lg bg-[#246BFD] text-white font-semibold"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Method
+                </button>
+              </form>
+            )}
 
             <div className="flex flex-wrap gap-2 pt-2">
               {paymentMethods.map((pm) => (
                 <button
                   key={pm.id}
+                  disabled={!canManageMethods}
                   onClick={async () => {
+                    if (!canManageMethods) return;
                     await saveTenantEntity('paymentMethods', { ...pm, isActive: !pm.isActive }, 'set');
                     await refreshWorkspaceData();
                   }}
-                  className={`px-3 py-1.5 rounded-lg border font-medium ${
+                  className={`px-3 py-1.5 rounded-lg border font-medium disabled:cursor-default ${
                     pm.isActive
                       ? 'border-[#15B88A] bg-emerald-50 dark:bg-emerald-950/30 text-[#15B88A]'
                       : 'border-slate-200 dark:border-slate-700 text-slate-400 line-through'

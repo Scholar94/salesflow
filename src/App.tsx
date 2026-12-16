@@ -36,6 +36,32 @@ import { SettingsPage } from './modules/settings/SettingsPage';
 import { StorefrontPage } from './modules/storefront/StorefrontPage';
 import { SuppliersPage } from './modules/suppliers/SuppliersPage';
 import { useAppStore } from './store/useAppStore';
+import { canAccessModule } from './utils/calculations';
+
+function ProtectedModule({
+  moduleKey,
+  children,
+}: {
+  moduleKey: string;
+  children: React.ReactNode;
+}) {
+  const { activeMembership, platformUser } = useAppStore();
+  if (
+    moduleKey === 'super_admin'
+      ? !platformUser?.isSuperAdmin
+      : !canAccessModule(moduleKey, activeMembership?.role, activeMembership?.permissions)
+  ) {
+    return (
+      <div className="max-w-lg mx-auto mt-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-3">
+        <div className="text-base font-bold text-[#DC3545]">Access Restricted</div>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Your current role (<strong>{activeMembership?.role || 'Member'}</strong>) does not have permission to view this section. Please contact your business administrator.
+        </p>
+      </div>
+    );
+  }
+  return <>{children}</>;
+}
 
 function AppShell() {
   const { authReady, activeTenant, initAuthSession, setOnline } = useAppStore();
@@ -80,32 +106,32 @@ function AppShell() {
     <AppLayout onRequestNewBusiness={() => setCreatingAnotherBiz(true)}>
       <Routes>
         <Route path="/" element={<DashboardPage />} />
-        <Route path="/pos" element={<PosTerminalPage />} />
-        <Route path="/sales" element={<SalesHistoryPage />} />
-        <Route path="/storefront" element={<StorefrontPage />} />
-        <Route path="/crm" element={<CustomersPage />} />
-        <Route path="/leads" element={<LeadsPage />} />
-        <Route path="/pipeline" element={<PipelinePage />} />
-        <Route path="/loyalty" element={<LoyaltyPage />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/inventory" element={<InventoryPage />} />
-        <Route path="/suppliers" element={<SuppliersPage />} />
-        <Route path="/purchases" element={<PurchasesPage />} />
-        <Route path="/finance" element={<FinancePage />} />
-        <Route path="/customer-accounts" element={<CustomerAccountsPage />} />
-        <Route path="/payments" element={<PaymentHubPage initialTab="analytics" />} />
-        <Route path="/reconciliation" element={<PaymentHubPage initialTab="reconciliation" />} />
-        <Route path="/accounting" element={<AccountingPage />} />
-        <Route path="/employees" element={<EmployeesPage />} />
-        <Route path="/branches" element={<BranchesPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
-        <Route path="/analytics" element={<AnalyticsPage />} />
-        <Route path="/automations" element={<AutomationsPage />} />
-        <Route path="/backup" element={<BackupPage />} />
-        <Route path="/audit" element={<AuditDiagnosticsPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/pos" element={<ProtectedModule moduleKey="pos"><PosTerminalPage /></ProtectedModule>} />
+        <Route path="/sales" element={<ProtectedModule moduleKey="sales"><SalesHistoryPage /></ProtectedModule>} />
+        <Route path="/storefront" element={<ProtectedModule moduleKey="storefront"><StorefrontPage /></ProtectedModule>} />
+        <Route path="/crm" element={<ProtectedModule moduleKey="crm"><CustomersPage /></ProtectedModule>} />
+        <Route path="/leads" element={<ProtectedModule moduleKey="leads"><LeadsPage /></ProtectedModule>} />
+        <Route path="/pipeline" element={<ProtectedModule moduleKey="pipeline"><PipelinePage /></ProtectedModule>} />
+        <Route path="/loyalty" element={<ProtectedModule moduleKey="loyalty"><LoyaltyPage /></ProtectedModule>} />
+        <Route path="/products" element={<ProtectedModule moduleKey="products"><ProductsPage /></ProtectedModule>} />
+        <Route path="/inventory" element={<ProtectedModule moduleKey="inventory"><InventoryPage /></ProtectedModule>} />
+        <Route path="/suppliers" element={<ProtectedModule moduleKey="suppliers"><SuppliersPage /></ProtectedModule>} />
+        <Route path="/purchases" element={<ProtectedModule moduleKey="purchases"><PurchasesPage /></ProtectedModule>} />
+        <Route path="/finance" element={<ProtectedModule moduleKey="finance"><FinancePage /></ProtectedModule>} />
+        <Route path="/customer-accounts" element={<ProtectedModule moduleKey="customer_accounts"><CustomerAccountsPage /></ProtectedModule>} />
+        <Route path="/payments" element={<ProtectedModule moduleKey="payments"><PaymentHubPage initialTab="analytics" /></ProtectedModule>} />
+        <Route path="/reconciliation" element={<ProtectedModule moduleKey="reconciliation"><PaymentHubPage initialTab="reconciliation" /></ProtectedModule>} />
+        <Route path="/accounting" element={<ProtectedModule moduleKey="accounting"><AccountingPage /></ProtectedModule>} />
+        <Route path="/employees" element={<ProtectedModule moduleKey="employees"><EmployeesPage /></ProtectedModule>} />
+        <Route path="/branches" element={<ProtectedModule moduleKey="branches"><BranchesPage /></ProtectedModule>} />
+        <Route path="/reports" element={<ProtectedModule moduleKey="reports"><ReportsPage /></ProtectedModule>} />
+        <Route path="/analytics" element={<ProtectedModule moduleKey="analytics"><AnalyticsPage /></ProtectedModule>} />
+        <Route path="/automations" element={<ProtectedModule moduleKey="automations"><AutomationsPage /></ProtectedModule>} />
+        <Route path="/backup" element={<ProtectedModule moduleKey="backup"><BackupPage /></ProtectedModule>} />
+        <Route path="/audit" element={<ProtectedModule moduleKey="audit"><AuditDiagnosticsPage /></ProtectedModule>} />
+        <Route path="/settings" element={<ProtectedModule moduleKey="settings"><SettingsPage /></ProtectedModule>} />
         <Route path="/help" element={<HelpSupportPage />} />
-        <Route path="/super-admin" element={<SuperAdminPage />} />
+        <Route path="/super-admin" element={<ProtectedModule moduleKey="super_admin"><SuperAdminPage /></ProtectedModule>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </AppLayout>

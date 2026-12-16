@@ -48,6 +48,7 @@ import {
   calculateLineTotals,
   calculateProfitability,
   calculateSaleSummary,
+  canAccessModule,
   generateNextInvoiceNumber,
   getExchangeRate,
   hasRolePermission,
@@ -1764,5 +1765,75 @@ describe('SALESFLOW 360 — Advanced Payment, Credit, Advance, Store Credit & Re
     expect(receiptText).toContain('STORE CREDIT ACCOUNT');
     expect(receiptText).toContain('ADVANCE PAYMENT ACCOUNT');
     expect(receiptText).toContain('DEBIT & CREDIT ACCOUNT SUMMARY');
+  });
+
+  it('TEST 22: strictly separates sales_rep permissions & module access from company_admin and business_owner', () => {
+    const adminRoles = ['business_owner', 'company_admin'] as const;
+    const adminOnlyPermissions = [
+      'delete',
+      'approve',
+      'discount',
+      'refund',
+      'refund_customers',
+      'export',
+      'finance_access',
+      'user_management',
+      'branch_management',
+      'system_settings',
+      'approve_credit_sales',
+      'override_credit_limits',
+      'receive_customer_payments',
+      'issue_store_credit',
+      'reconcile_payments',
+      'reverse_payments',
+      'export_account_statements',
+    ] as const;
+
+    for (const perm of adminOnlyPermissions) {
+      expect(hasRolePermission('sales_rep', perm)).toBe(false);
+      for (const adminRole of adminRoles) {
+        expect(hasRolePermission(adminRole, perm)).toBe(true);
+      }
+    }
+
+    const salesRepAllowedModules = [
+      'dashboard',
+      'pos',
+      'sales',
+      'crm',
+      'leads',
+      'pipeline',
+      'loyalty',
+      'customer_accounts',
+      'products',
+      'inventory',
+      'help',
+    ];
+    for (const mod of salesRepAllowedModules) {
+      expect(canAccessModule(mod, 'sales_rep')).toBe(true);
+      expect(canAccessModule(mod, 'company_admin')).toBe(true);
+    }
+
+    const adminRestrictedModules = [
+      'accounting',
+      'finance',
+      'payments',
+      'reconciliation',
+      'employees',
+      'branches',
+      'reports',
+      'analytics',
+      'automations',
+      'backup',
+      'audit',
+      'settings',
+      'suppliers',
+      'purchases',
+    ];
+    for (const mod of adminRestrictedModules) {
+      expect(canAccessModule(mod, 'sales_rep')).toBe(false);
+      expect(canAccessModule(mod, 'company_admin')).toBe(true);
+      expect(canAccessModule(mod, 'business_owner')).toBe(true);
+    }
   });
 });

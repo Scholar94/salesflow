@@ -91,7 +91,10 @@ export const PosTerminalPage: React.FC = () => {
   const permissions = activeMembership?.permissions;
 
   const canDiscount = hasRolePermission(role, 'discount', permissions);
-  const canEditPrice = hasRolePermission(role, 'edit', permissions);
+  const canEditPrice =
+    hasRolePermission(role, 'discount', permissions) ||
+    hasRolePermission(role, 'approve', permissions) ||
+    hasRolePermission(role, 'system_settings', permissions);
   const canCreateCredit =
     hasRolePermission(role, 'create_credit_sales', permissions) ||
     hasRolePermission(role, 'approve_credit_sales', permissions);

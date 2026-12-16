@@ -55,7 +55,7 @@ export const SettingsPage: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeTenant) return;
+    if (!activeTenant || !canEditSettings) return;
     setError('');
     setSavedMsg('');
 
@@ -111,7 +111,7 @@ export const SettingsPage: React.FC = () => {
   };
 
   const handleRequestDeletion = async () => {
-    if (!activeTenant || deleteConfirm !== 'DELETE') return;
+    if (!activeTenant || !canEditSettings || deleteConfirm !== 'DELETE') return;
     const now = new Date().toISOString();
     const ticket: SupportTicket = {
       id: generateId('del'),
@@ -372,24 +372,28 @@ export const SettingsPage: React.FC = () => {
             Your business owns 100% of its customer, supplier, stock, and accounting records. Each tenant is cryptographically isolated inside Firestore rules and IndexedDB partitions.
           </p>
           <div className="flex flex-wrap gap-3">
-            <button
-              onClick={() => activeTenant && downloadTenantBackupJson(activeTenant.id, activeTenant.name)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#246BFD] text-white font-semibold"
-            >
-              <Download className="w-3.5 h-3.5" /> Export All Personal & Business Data (JSON)
-            </button>
+            {canEditSettings && (
+              <button
+                onClick={() => activeTenant && downloadTenantBackupJson(activeTenant.id, activeTenant.name)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#246BFD] text-white font-semibold"
+              >
+                <Download className="w-3.5 h-3.5" /> Export All Personal & Business Data (JSON)
+              </button>
+            )}
             <button
               onClick={() => setPolicyModal(true)}
               className="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 font-medium"
             >
               View Privacy Policy & Terms
             </button>
-            <button
-              onClick={() => setDeleteModal(true)}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-200 dark:border-red-900 text-[#DC3545] font-medium hover:bg-red-50 dark:hover:bg-red-950/30"
-            >
-              <Trash2 className="w-3.5 h-3.5" /> Request Workspace Deletion
-            </button>
+            {canEditSettings && (
+              <button
+                onClick={() => setDeleteModal(true)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-red-200 dark:border-red-900 text-[#DC3545] font-medium hover:bg-red-50 dark:hover:bg-red-950/30"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Request Workspace Deletion
+              </button>
+            )}
           </div>
         </div>
       )}

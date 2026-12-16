@@ -39,6 +39,7 @@ export const SalesHistoryPage: React.FC = () => {
   const canRefund =
     hasRolePermission(activeMembership?.role, 'refund_customers', activeMembership?.permissions) ||
     hasRolePermission(activeMembership?.role, 'refund', activeMembership?.permissions);
+  const canExport = hasRolePermission(activeMembership?.role, 'export', activeMembership?.permissions);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -129,12 +130,14 @@ export const SalesHistoryPage: React.FC = () => {
           </p>
         </div>
 
-        <button
-          onClick={handleExportExcel}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
-        >
-          <FileDown className="w-3.5 h-3.5" /> Export Excel
-        </button>
+        {canExport && (
+          <button
+            onClick={handleExportExcel}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <FileDown className="w-3.5 h-3.5" /> Export Excel
+          </button>
+        )}
       </div>
 
       {feedback && (
