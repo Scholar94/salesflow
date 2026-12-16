@@ -269,9 +269,20 @@ export async function pullTenantFromCloud(tenantId: string): Promise<{
     for (const colName of SYNCABLE_COLLECTIONS) {
       const table = (localDb as unknown as Record<string, {
         bulkPut: (rows: unknown[]) => Promise<unknown>;
-        get: (id: string) => Promise<Record<string, unknown> | undefined>;
       }>)[colName];
       if (!table) continue;
+
+      // Derive dirty document IDs from the durable sync queue. Local entity
+      // _syncStatus is not authoritative after an upload succeeds.
+      const dirtyOps = await localDb.syncQueue
+        .where('tenantId')
+        .equals(tenantId)
+        .and((op) =>
+          op.collection === colName &&
+          (op.status === 'pending' || op.status === 'syncing' || op.status === 'failed')
+        )
+        .toArray();
+      const dirtyDocIds = new Set(dirtyOps.map((op) => op.docId));
 
       // Page through the complete collection instead of silently truncating at 200.
       let lastDoc: import('firebase/firestore').QueryDocumentSnapshot | undefined;
@@ -289,9 +300,8 @@ export async function pullTenantFromCloud(tenantId: string): Promise<{
 
         const rows: Record<string, unknown>[] = [];
         for (const remoteDoc of snap.docs) {
-          const localRecord = await table.get(remoteDoc.id);
-          // Never overwrite a locally edited record that has not reached the cloud yet.
-          if (localRecord?._syncStatus === 'pending') continue;
+          // Never overwrite a document with queued or failed local writes.
+          if (dirtyDocIds.has(remoteDoc.id)) continue;
           rows.push({ ...remoteDoc.data(), id: remoteDoc.id, _syncStatus: 'synced' });
         }
         if (rows.length) {
