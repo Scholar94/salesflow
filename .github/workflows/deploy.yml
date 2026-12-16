@@ -26,10 +26,9 @@ jobs:
         with:
           node-version: '22'
 
-     - name: Install dependencies
-        run: |
-          npm install --legacy-peer-deps
-          node -e "require.resolve('react-is')" || npm install --no-save --legacy-peer-deps react-is
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps && (node -e "require.resolve('react-is')" || npm install --no-save --legacy-peer-deps react-is)
+
       - name: Run unit & integration tests
         run: npm test
 
