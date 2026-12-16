@@ -274,8 +274,9 @@ export async function processSaleTransaction(params: {
     if (!prod || prod.tenantId !== tenant.id) {
       throw new Error(`Product "${item.productName}" not found in active workspace.`);
     }
-    if (isFinalSale && !tenant.allowNegativeStock && prod.currentStock < item.quantity) {
-      throw new Error(`Insufficient stock for "${prod.name}". Available: ${prod.currentStock}, Requested: ${item.quantity}.`);
+    const availableAtBranch = prod.branchStock?.[params.branchId] ?? prod.currentStock;
+    if (isFinalSale && !tenant.allowNegativeStock && availableAtBranch < item.quantity) {
+      throw new Error(`Insufficient stock for "${prod.name}" at this branch. Available: ${availableAtBranch}, Requested: ${item.quantity}.`);
     }
     productsMap.set(prod.id, prod);
   }
@@ -353,7 +354,8 @@ export async function processSaleTransaction(params: {
     const prevStock = prod.currentStock;
     const newStock = roundMoney(prevStock - item.quantity);
     const branchStock = { ...(prod.branchStock || {}) };
-    branchStock[params.branchId] = roundMoney((branchStock[params.branchId] ?? prevStock) - item.quantity);
+    const previousBranchStock = branchStock[params.branchId] ?? prevStock;
+    branchStock[params.branchId] = roundMoney(previousBranchStock - item.quantity);
 
     const updatedProd: Product = {
       ...prod,
@@ -373,8 +375,8 @@ export async function processSaleTransaction(params: {
       branchId: params.branchId,
       type: 'sale_out',
       quantity: -item.quantity,
-      previousStock: prevStock,
-      newStock,
+      previousStock: previousBranchStock,
+      newStock: branchStock[params.branchId],
       unitCost: prod.costPrice,
       referenceType: 'sale',
       referenceId: sale.id,
