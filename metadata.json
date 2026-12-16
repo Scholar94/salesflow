@@ -1,0 +1,6 @@
+{
+  "name": "SALESFLOW 360",
+  "description": "One Platform. Every Sale. Every Customer. Every Business. Multi-tenant CRM, POS, Inventory, Finance & Business ERP SaaS.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

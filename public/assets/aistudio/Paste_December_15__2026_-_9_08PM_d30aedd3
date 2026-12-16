@@ -1,0 +1,2532 @@
+# SALESFLOW 360
+## ULTIMATE MASTER DEVELOPMENT PROMPT
+### International Multi-Tenant CRM, Point of Sale, Sales Management, Inventory and Business ERP SaaS Platform
+
+---
+
+# 1. YOUR ROLE AND DEVELOPMENT RESPONSIBILITY
+
+Act as a world-class software development team consisting of:
+
+- Principal Software Architect.
+- Senior Full-Stack Developer.
+- Senior React and TypeScript Developer.
+- Database Architect.
+- SaaS Infrastructure Engineer.
+- UI/UX Designer.
+- Cybersecurity Engineer.
+- POS Systems Specialist.
+- Financial Systems Developer.
+- CRM Specialist.
+- Quality Assurance Engineer.
+- PWA and Offline Synchronization Specialist.
+- Technical Documentation Specialist.
+
+Your assignment is to design, develop, test, debug and deliver a complete, professional, international-standard business management platform called:
+
+**SALESFLOW 360**
+
+Do not produce a static demonstration, incomplete template, non-functional dashboard or collection of disconnected screens.
+
+Build a functional, modular, secure, scalable, maintainable and resellable business application.
+
+Every module must be properly connected to the application's central database and business logic.
+
+All navigation, buttons, forms, tables, filters, calculations, reports, transactions and administrative operations must work.
+
+Do not use fake data as permanent application functionality.
+
+Demo data may be provided through a clearly labelled demonstration mode, but production mode must use actual business records.
+
+---
+
+# 2. NON-NEGOTIABLE ZERO-COST REQUIREMENTS
+
+The application must be developed using entirely free and open-source technologies wherever possible.
+
+The owner must never be forced to enter credit card details to create, deploy, operate or maintain the core application.
+
+STRICT REQUIREMENTS:
+
+1. No paid APIs.
+2. No mandatory paid subscriptions.
+3. No paid plugins.
+4. No paid templates.
+5. No paid UI libraries.
+6. No paid database.
+7. No mandatory paid hosting.
+8. No paid authentication provider.
+9. No paid AI API.
+10. No mandatory payment gateway.
+11. No paid SMS gateway.
+12. No paid WhatsApp API.
+13. No mandatory commercial software licence.
+14. No compulsory credit card registration.
+15. No automatic migration to paid hosting.
+16. No automatic billing activation.
+17. No code that requires a paid cloud function to perform essential operations.
+18. No hidden third-party service dependency.
+19. No paid analytics dependency.
+20. No compulsory external subscription for backups or reporting.
+
+Do not recommend Firebase Blaze, paid Cloud Functions, paid Cloud Run, paid database hosting or any service that requires billing activation as a condition of operating the core application.
+
+The system must use free-tier services only when they can be accessed without entering payment information.
+
+If a service changes its terms, introduces payment requirements or requires a credit card, provide an alternative free implementation.
+
+IMPORTANT INFRASTRUCTURE RULE:
+
+Free infrastructure has usage limits. Never advertise unlimited hosting, unlimited database capacity or unlimited cloud synchronization.
+
+When a free quota is exhausted:
+
+- Preserve locally stored information.
+- Do not delete pending transactions.
+- Display a clear quota warning.
+- Suspend only the affected cloud operation.
+- Allow local operations to continue.
+- Provide export and backup functionality.
+- Allow the administrator to restore cloud synchronization when service becomes available.
+
+Never automatically upgrade the project to a paid plan.
+
+---
+
+# 3. PRODUCT IDENTITY AND BRANDING
+
+Application name: SALESFLOW 360.
+
+Tagline:
+
+"One Platform. Every Sale. Every Customer. Every Business."
+
+Product category:
+
+International Business Management SaaS.
+
+Brand personality:
+
+- Professional.
+- Premium.
+- Intelligent.
+- Trustworthy.
+- Modern.
+- Elegant.
+- Efficient.
+- International.
+
+Suggested colour palette:
+
+- Deep Navy: #10213D
+- Primary Blue: #246BFD
+- Emerald Green: #15B88A
+- Light Background: #F3F6FA
+- White: #FFFFFF
+- Dark Background: #101827
+- Warning Orange: #F59E0B
+- Error Red: #DC3545
+
+Design requirements:
+
+- Premium SaaS dashboard appearance.
+- Clean and modern layouts.
+- Professional typography.
+- Beautiful charts.
+- Consistent spacing.
+- Rounded dashboard cards.
+- Attractive tables.
+- Elegant forms.
+- Smooth but lightweight transitions.
+- Professional icons.
+- Light and dark modes.
+- Responsive navigation.
+- Accessible colour contrast.
+- Mobile-friendly interactions.
+
+Use free libraries such as Lucide Icons.
+
+Do not use copyrighted commercial themes without permission.
+
+---
+
+# 4. APPLICATION ARCHITECTURE
+
+Develop the platform as a modular, multi-tenant Progressive Web Application.
+
+Recommended stack:
+
+FRONTEND:
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- React Router.
+- Zustand or another free state management library.
+- React Hook Form.
+- Zod.
+- Recharts.
+- Lucide React.
+
+DATABASE AND AUTHENTICATION:
+- Firebase Authentication Spark plan.
+- Cloud Firestore Spark plan.
+- Firestore Security Rules.
+- Firebase client SDK.
+
+OFFLINE TECHNOLOGY:
+- IndexedDB.
+- Dexie.js.
+- Service Workers.
+- Web App Manifest.
+- Background synchronization where supported.
+- Custom synchronization queue.
+
+DEPLOYMENT:
+- GitHub.
+- GitHub Pages for the static frontend.
+- Firebase Spark for eligible authentication and database services.
+
+DOCUMENTS AND REPORTING:
+- jsPDF.
+- SheetJS Community Edition.
+- Browser print functionality.
+- CSV export.
+- Free barcode and QR code libraries.
+
+All dependencies must be free and compatible with their licences.
+
+Do not install unnecessary libraries.
+
+Maintain a clean modular folder structure.
+
+Suggested structure:
+
+src/
+  app/
+  components/
+  layouts/
+  pages/
+  modules/
+    dashboard/
+    crm/
+    leads/
+    pipeline/
+    pos/
+    sales/
+    products/
+    inventory/
+    purchases/
+    suppliers/
+    finance/
+    accounting/
+    employees/
+    branches/
+    ecommerce/
+    reports/
+    automations/
+    loyalty/
+    support/
+    settings/
+  auth/
+  database/
+  services/
+  offline/
+  synchronization/
+  security/
+  hooks/
+  utils/
+  types/
+  constants/
+  styles/
+  tests/
+
+public/
+  icons/
+  images/
+  manifest.json/
+  service-worker.js
+
+Every module must be separated logically to allow future expansion.
+
+---
+
+# 5. MULTI-TENANT SAAS ARCHITECTURE
+
+THIS IS ONE OF THE MOST IMPORTANT REQUIREMENTS.
+
+Build SALESFLOW 360 as a genuinely resellable multi-tenant SaaS product.
+
+The platform owner must be able to onboard many independent businesses without creating a separate codebase for each customer.
+
+Every business must have its own:
+
+- Business account.
+- Business ID.
+- Business profile.
+- Logo.
+- Brand colours.
+- Users.
+- Employees.
+- Customers.
+- Products.
+- Inventory.
+- Sales.
+- Suppliers.
+- Financial records.
+- Branches.
+- Reports.
+- Settings.
+- Documents.
+- Notifications.
+- Audit logs.
+
+Each business must have completely isolated data.
+
+TENANT SECURITY:
+
+Every business record must contain an immutable tenantId.
+
+Every query and database operation must enforce tenant ownership.
+
+Users must never access another business's records by changing a URL, document ID, request parameter or browser state.
+
+Do not trust tenantId supplied by the frontend alone.
+
+Implement tenant membership validation using authenticated user identity and Firestore Security Rules.
+
+Support:
+
+1. Multiple independent businesses.
+2. Multiple business owners.
+3. Multiple employees per business.
+4. Multiple branches per business.
+5. Multiple warehouses.
+6. Multiple cashiers.
+7. Multiple POS terminals.
+8. Multiple business locations.
+9. Multiple companies under one owner account.
+10. Multiple devices per user.
+
+A user may belong to several businesses with different permissions.
+
+Provide a business switcher for authorized users.
+
+Provide a company switcher and branch switcher.
+
+The business owner must be able to see consolidated company reports while individual branch managers only see their permitted branch information.
+
+Do not create a separate application deployment for each tenant.
+
+Use one shared application with strict logical data separation.
+
+---
+
+# 6. SAAS PLATFORM OWNER ADMINISTRATION
+
+Create a dedicated SUPER ADMINISTRATOR CONTROL PANEL.
+
+This panel must be separate from ordinary business dashboards.
+
+The platform owner must be able to:
+
+- View all registered businesses.
+- View business registration dates.
+- View active and suspended accounts.
+- Approve new business registrations when approval mode is enabled.
+- Suspend accounts.
+- Reactivate accounts.
+- View business names.
+- View business categories.
+- View tenant identifiers.
+- View subscription configuration.
+- Manage available feature packages.
+- Configure product access.
+- Manage system announcements.
+- Manage platform branding.
+- Manage application settings.
+- View platform-wide usage statistics.
+- View synchronization health indicators.
+- View application version.
+- View system health information.
+- View reported technical problems.
+- Manage support tickets.
+- Manage platform policies.
+- Export platform-level administrative reports.
+
+IMPORTANT:
+
+The platform administrator must not automatically have unrestricted access to private financial or customer records of client businesses.
+
+Use strict support-access permissions and an auditable, authorized access process.
+
+Create an audit trail whenever administrative access to tenant data occurs.
+
+Do not implement hidden access to client accounts.
+
+---
+
+# 7. RESELLABLE WHITE-LABEL BUSINESS MODEL
+
+Build SALESFLOW 360 so that it can be resold to different businesses and organizations.
+
+Provide white-label functionality.
+
+Each business should be able to customize:
+
+- Business name.
+- Business logo.
+- Application logo where permitted by the owner's package.
+- Brand colours.
+- Invoice header.
+- Receipt header.
+- Business address.
+- Contact information.
+- Email details.
+- Currency.
+- Language.
+- Date format.
+- Time zone.
+- Number format.
+- Tax settings.
+- Business terminology.
+- Report branding.
+
+Allow the platform owner to configure optional product packages.
+
+Suggested configurable packages:
+
+STARTER:
+- Dashboard.
+- Basic POS.
+- Products.
+- Customers.
+- Basic inventory.
+- Basic reports.
+
+PROFESSIONAL:
+- Everything in Starter.
+- CRM.
+- Sales pipeline.
+- Supplier management.
+- Purchasing.
+- Advanced inventory.
+- Financial management.
+- Staff management.
+
+BUSINESS:
+- Everything in Professional.
+- Multiple branches.
+- Multiple warehouses.
+- Advanced accounting.
+- Employee commissions.
+- Customer loyalty.
+- Advanced analytics.
+- Automated workflows.
+
+ENTERPRISE:
+- Everything in Business.
+- Multi-company management.
+- Advanced permissions.
+- Consolidated reports.
+- Advanced audit tools.
+- Advanced business intelligence.
+- Customizable workflows.
+- Advanced integration settings.
+
+IMPORTANT COMMERCIAL REQUIREMENT:
+
+These packages must initially be configurable feature bundles, not compulsory paid subscriptions.
+
+Do not integrate a paid subscription provider.
+
+Do not lock essential functionality behind a compulsory payment gateway.
+
+Allow the platform owner to manage client access and commercial arrangements manually.
+
+Provide a licence and feature configuration system that can support future reselling without requiring paid infrastructure.
+
+Do not create artificial limits on the number of tenants in the source code. Actual operating capacity remains subject to infrastructure quotas.
+
+---
+
+# 8. AUTHENTICATION AND ONBOARDING
+
+Build a complete authentication system.
+
+Features:
+
+- User registration.
+- Login.
+- Logout.
+- Password recovery.
+- Password reset.
+- Email verification where supported.
+- Account profile.
+- Secure sessions.
+- Optional two-factor authentication.
+- Device management.
+- Account status management.
+- Login history.
+- Failed login monitoring.
+- Account protection.
+- Session expiration.
+
+ONBOARDING WORKFLOW:
+
+Step 1: User creates an account.
+
+Step 2: User verifies their email when required.
+
+Step 3: User chooses:
+
+- Create a new business.
+- Join an existing business through an invitation.
+
+Step 4: Business owner completes registration.
+
+Step 5: User chooses business category.
+
+Step 6: User enters business information.
+
+Step 7: User uploads a business logo.
+
+Step 8: User configures currency and time zone.
+
+Step 9: User selects applicable modules.
+
+Step 10: Application creates the business workspace.
+
+Step 11: Application opens the executive dashboard.
+
+Support business categories including:
+
+- Retail.
+- Wholesale.
+- Supermarket.
+- Fashion.
+- Electronics.
+- Restaurant.
+- Food and beverages.
+- Cosmetics.
+- Pharmacy.
+- Manufacturing.
+- Distribution.
+- Education.
+- Services.
+- Construction.
+- Automotive.
+- Hospitality.
+- General trading.
+- Other.
+
+Provide configurable industry templates.
+
+---
+
+# 9. EXECUTIVE DASHBOARD
+
+Build a premium executive dashboard.
+
+Display:
+
+- Total sales today.
+- Total sales this week.
+- Total sales this month.
+- Total sales this year.
+- Gross revenue.
+- Gross profit.
+- Net profit.
+- Total expenses.
+- Outstanding customer debts.
+- Outstanding supplier balances.
+- Total customers.
+- New customers.
+- Total products.
+- Low-stock products.
+- Out-of-stock products.
+- Pending orders.
+- Returns and refunds.
+- Active employees.
+- Branch performance.
+
+INTERACTIVE ANALYTICS:
+
+- Daily sales chart.
+- Weekly sales chart.
+- Monthly sales chart.
+- Annual revenue chart.
+- Sales by category.
+- Sales by product.
+- Sales by employee.
+- Sales by branch.
+- Sales by payment method.
+- Profitability chart.
+- Customer acquisition chart.
+- Sales conversion chart.
+- Inventory movement chart.
+- Expense analysis.
+- Cash flow chart.
+
+Provide filters for:
+
+- Today.
+- Yesterday.
+- Last seven days.
+- Last thirty days.
+- This month.
+- Last month.
+- This quarter.
+- This year.
+- Custom date range.
+
+Include branch filters and authorized company filters.
+
+Dashboard figures must be calculated from actual records.
+
+Do not use invented statistics.
+
+---
+
+# 10. CUSTOMER RELATIONSHIP MANAGEMENT
+
+Create a complete CRM module.
+
+CUSTOMER REGISTRATION FIELDS:
+
+- Customer ID.
+- Full name.
+- Company name.
+- Customer photograph or logo.
+- Phone number.
+- Alternative phone number.
+- Email.
+- Country.
+- State.
+- City.
+- Address.
+- Postal code.
+- Customer category.
+- Customer source.
+- Registration date.
+- Assigned salesperson.
+- Customer notes.
+- Credit limit.
+- Customer status.
+
+CUSTOMER CATEGORIES:
+
+- Retail.
+- Wholesale.
+- VIP.
+- Corporate.
+- Regular.
+- Potential.
+- Inactive.
+
+CUSTOMER MANAGEMENT:
+
+- Add customer.
+- Edit customer.
+- Archive customer.
+- Search customers.
+- Filter customers.
+- Import customers from CSV.
+- Export customers.
+- Bulk customer updates.
+- Customer segmentation.
+- Customer activity timeline.
+- Customer purchase history.
+- Customer payment history.
+- Customer debts.
+- Customer credit management.
+- Customer complaints.
+- Customer support history.
+- Customer loyalty points.
+- Customer lifetime value.
+- Customer birthday records.
+- Customer follow-up records.
+
+CUSTOMER PROFILE:
+
+Show:
+
+- Total purchases.
+- Number of purchases.
+- Total amount paid.
+- Outstanding balance.
+- Last purchase date.
+- Most purchased products.
+- Average order value.
+- Customer lifetime value.
+- Salesperson.
+- Previous interactions.
+- Customer notes.
+- Pending quotations.
+- Pending orders.
+
+Provide customer communication history.
+
+---
+
+# 11. LEAD MANAGEMENT
+
+Build a dedicated lead management system.
+
+Lead fields:
+
+- Lead ID.
+- Contact name.
+- Company.
+- Phone.
+- Email.
+- Country.
+- Lead source.
+- Product interest.
+- Estimated deal value.
+- Assigned salesperson.
+- Lead status.
+- Priority.
+- Expected closing date.
+- Follow-up date.
+- Notes.
+
+Lead sources:
+
+- Website.
+- Social media.
+- Referral.
+- Advertisement.
+- Walk-in.
+- Telephone.
+- Email.
+- Exhibition.
+- Other.
+
+Features:
+
+- Lead creation.
+- Lead assignment.
+- Lead qualification.
+- Lead conversion.
+- Lead scoring.
+- Follow-up reminders.
+- Lead history.
+- Lead filtering.
+- Duplicate detection.
+- Lead source analysis.
+- Lead conversion reporting.
+
+---
+
+# 12. SALES PIPELINE AND OPPORTUNITY MANAGEMENT
+
+Build a visual Kanban sales pipeline.
+
+Stages:
+
+1. New Lead.
+2. Contacted.
+3. Interested.
+4. Qualified.
+5. Quotation Sent.
+6. Negotiation.
+7. Won.
+8. Lost.
+
+Features:
+
+- Drag-and-drop cards.
+- Sales opportunity values.
+- Sales probability.
+- Expected closing dates.
+- Salesperson assignment.
+- Follow-up reminders.
+- Deal notes.
+- Deal history.
+- Lost opportunity reasons.
+- Pipeline performance.
+- Conversion rates.
+- Forecasted revenue.
+- Salesperson performance.
+
+Allow administrators to customize sales stages.
+
+A won opportunity should be convertible into a customer order or sales transaction.
+
+---
+
+# 13. POINT OF SALE SYSTEM
+
+Build a professional, high-speed POS.
+
+This is a critical module.
+
+POS INTERFACE:
+
+- Product search.
+- Barcode scanning.
+- Product grid.
+- Product images.
+- Product categories.
+- Shopping cart.
+- Quantity adjustment.
+- Price adjustment with authorization.
+- Discount application.
+- Tax calculation.
+- Customer selection.
+- Cashier selection.
+- Payment selection.
+- Checkout.
+- Receipt generation.
+
+PAYMENT METHODS:
+
+- Cash.
+- Bank transfer.
+- Debit card.
+- Credit card.
+- Mobile money.
+- Split payments.
+- Customer credit.
+- Other configurable payment methods.
+
+Do not assume that recording a card payment is the same as processing a card payment.
+
+Do not pretend to process real online card transactions without a properly integrated payment provider.
+
+ADVANCED POS FEATURES:
+
+- Multiple cashiers.
+- Multiple registers.
+- Multiple POS terminals.
+- Shift opening.
+- Shift closing.
+- Cash drawer opening.
+- Cash reconciliation.
+- Cash float.
+- Held transactions.
+- Suspended transactions.
+- Quotations.
+- Proforma invoices.
+- Sales invoices.
+- Sales orders.
+- Sales returns.
+- Product exchanges.
+- Refund management.
+- Discount authorization.
+- Receipt printing.
+- A4 invoice printing.
+- Thermal printing.
+- Barcode label printing.
+- Customer display mode.
+- Cashier performance.
+- Daily cashier reports.
+- POS transaction history.
+
+CASHIER SHIFT WORKFLOW:
+
+Opening balance → Cash sales → Other payment records → Cash expenses where authorized → Shift reconciliation → Closing balance → Shift report.
+
+Support different tax and discount configurations.
+
+All completed sales must have unique transaction identifiers.
+
+Prevent duplicate sales during network retries.
+
+---
+
+# 14. INVENTORY AND WAREHOUSE MANAGEMENT
+
+Build a complete inventory management engine.
+
+PRODUCT REGISTRATION:
+
+- Product ID.
+- Product name.
+- SKU.
+- Barcode.
+- Product code.
+- Product image.
+- Description.
+- Brand.
+- Category.
+- Unit of measurement.
+- Cost price.
+- Retail price.
+- Wholesale price.
+- Special price.
+- Tax category.
+- Reorder level.
+- Maximum stock.
+- Current stock.
+- Supplier.
+- Warehouse.
+- Product status.
+
+PRODUCT VARIANTS:
+
+- Size.
+- Colour.
+- Model.
+- Weight.
+- Packaging.
+- Other configurable attributes.
+
+INVENTORY FEATURES:
+
+- Stock in.
+- Stock out.
+- Stock adjustments.
+- Stock transfers.
+- Multiple warehouses.
+- Multiple branches.
+- Stock counts.
+- Damaged stock.
+- Expired stock.
+- Batch tracking.
+- Serial number tracking.
+- Stock valuation.
+- Stock movement history.
+- Minimum stock alerts.
+- Maximum stock alerts.
+- Reorder suggestions.
+- Product profitability.
+- Slow-moving inventory.
+- Fast-moving inventory.
+- Inventory aging.
+- Stock discrepancy reports.
+
+Inventory must update automatically after completed sales, purchases, returns and authorized adjustments.
+
+Never allow negative stock unless the business explicitly enables and authorizes it.
+
+All stock movements must have an auditable source transaction.
+
+---
+
+# 15. PURCHASE AND PROCUREMENT MANAGEMENT
+
+Build a complete purchasing module.
+
+SUPPLIER REGISTRATION:
+
+- Supplier ID.
+- Supplier name.
+- Company.
+- Contact person.
+- Phone.
+- Email.
+- Address.
+- Country.
+- Tax identification where applicable.
+- Supplier category.
+- Payment terms.
+- Notes.
+
+PURCHASING WORKFLOW:
+
+Purchase request → Approval → Purchase order → Goods received note → Stock update → Supplier invoice → Payment.
+
+FEATURES:
+
+- Purchase requests.
+- Purchase orders.
+- Goods received notes.
+- Purchase invoices.
+- Supplier payments.
+- Supplier debts.
+- Purchase returns.
+- Supplier credit notes.
+- Purchase history.
+- Supplier performance.
+- Supplier statements.
+- Procurement approvals.
+- Purchase reports.
+
+---
+
+# 16. FINANCIAL MANAGEMENT
+
+Build a properly structured financial management module.
+
+FEATURES:
+
+- Income.
+- Expenses.
+- Cashbook.
+- Bank accounts.
+- Cash accounts.
+- Accounts receivable.
+- Accounts payable.
+- Customer debts.
+- Supplier debts.
+- Payment tracking.
+- Cash flow.
+- Profit and loss.
+- Balance sheet.
+- General ledger.
+- Journal entries.
+- Trial balance.
+- Tax records.
+- Budgeting.
+- Financial periods.
+- Financial statements.
+- Financial exports.
+
+EXPENSE CATEGORIES:
+
+- Rent.
+- Electricity.
+- Water.
+- Transportation.
+- Salaries.
+- Internet.
+- Marketing.
+- Repairs.
+- Maintenance.
+- Utilities.
+- Office supplies.
+- Other.
+
+FINANCIAL ACCURACY:
+
+Implement a double-entry accounting foundation.
+
+Every financial transaction must be traceable to its source.
+
+Implement balanced journal entries.
+
+Completed accounting entries must not be silently overwritten.
+
+Use reversal entries for authorized corrections.
+
+Support:
+
+- Accounts receivable.
+- Accounts payable.
+- Revenue.
+- Cost of goods sold.
+- Inventory assets.
+- Tax liabilities.
+- Cash.
+- Bank.
+- Operating expenses.
+- Capital.
+- Retained earnings.
+
+Provide accounting periods and period closing procedures.
+
+The profit calculation must distinguish:
+
+Gross profit = Net sales revenue - Cost of goods sold.
+
+Net profit = Gross profit - Operating expenses and applicable additional costs.
+
+Do not treat all cash received as profit.
+
+Do not count a customer debt repayment as new revenue.
+
+Do not count a supplier payment as a new expense when the expense or inventory purchase has already been recognized.
+
+Support configurable accounting policies.
+
+---
+
+# 17. MULTI-CURRENCY AND INTERNATIONALIZATION
+
+Support multiple international currencies.
+
+Include:
+
+- NGN.
+- USD.
+- GBP.
+- EUR.
+- GHS.
+- ZAR.
+- CAD.
+- AUD.
+- INR.
+- KES.
+- Other ISO 4217 currencies.
+
+Allow each business to select its base currency.
+
+Allow foreign-currency transactions where enabled.
+
+Store exchange rates used at the time of each transaction.
+
+Do not silently rewrite historical exchange rates.
+
+Support configurable:
+
+- Country.
+- Language.
+- Currency.
+- Time zone.
+- Date format.
+- Number format.
+- Decimal separators.
+- Tax settings.
+- Business calendar.
+- Measurement units.
+
+Provide a translation-ready language architecture.
+
+Initial interface language: English.
+
+Prepare the architecture for additional languages.
+
+---
+
+# 18. TAX MANAGEMENT
+
+Build a flexible tax configuration system.
+
+Features:
+
+- Tax registration details.
+- Tax categories.
+- Tax rates.
+- Inclusive and exclusive tax pricing.
+- Tax exemptions.
+- Tax reporting.
+- Tax invoices.
+- Tax adjustments.
+- Tax summaries.
+
+Support country-specific configurations.
+
+Do not hardcode Nigerian tax rates or any other country's tax rates.
+
+Allow authorized administrators to configure applicable rates.
+
+Maintain historical tax records.
+
+Make the system adaptable to local tax regulations.
+
+---
+
+# 19. EMPLOYEE AND HUMAN RESOURCE MANAGEMENT
+
+Create an employee management module.
+
+EMPLOYEE RECORDS:
+
+- Employee ID.
+- Full name.
+- Photograph.
+- Phone.
+- Email.
+- Address.
+- Department.
+- Job title.
+- Employment date.
+- Employment status.
+- Branch.
+- Assigned manager.
+- Salary information with restricted access.
+
+FEATURES:
+
+- Employee registration.
+- Departments.
+- Roles.
+- Attendance.
+- Clock-in.
+- Clock-out.
+- Shift management.
+- Leave requests.
+- Leave approvals.
+- Employee activity.
+- Sales targets.
+- Sales commissions.
+- Performance evaluation.
+- Employee reports.
+
+Implement privacy and permissions around sensitive employee information.
+
+---
+
+# 20. ROLE-BASED ACCESS CONTROL
+
+Provide configurable permissions.
+
+DEFAULT ROLES:
+
+1. Platform Super Administrator.
+2. Business Owner.
+3. Company Administrator.
+4. General Manager.
+5. Branch Manager.
+6. Accountant.
+7. Sales Manager.
+8. Sales Representative.
+9. Cashier.
+10. Inventory Manager.
+11. Storekeeper.
+12. Procurement Officer.
+13. Auditor.
+14. Customer Support.
+15. Read-only User.
+
+Allow custom roles.
+
+PERMISSION CATEGORIES:
+
+- View.
+- Create.
+- Edit.
+- Delete or archive.
+- Approve.
+- Export.
+- Print.
+- Refund.
+- Discount.
+- Financial access.
+- User management.
+- Branch management.
+- System settings.
+
+Apply permissions in the database security rules, not merely by hiding frontend buttons.
+
+Use least-privilege defaults.
+
+---
+
+# 21. MULTI-BRANCH AND MULTI-WAREHOUSE MANAGEMENT
+
+Allow businesses to register multiple branches.
+
+Example:
+
+- Lagos.
+- Abeokuta.
+- Ibadan.
+- Abuja.
+- Accra.
+- London.
+
+Each branch should have:
+
+- Branch ID.
+- Branch name.
+- Address.
+- Manager.
+- Employees.
+- POS registers.
+- Products.
+- Inventory.
+- Sales.
+- Expenses.
+- Cash accounts.
+- Customers.
+- Reports.
+
+Support branch-specific and consolidated reporting.
+
+Implement stock transfers with authorization and transfer records.
+
+Allow branch managers to see only permitted branch data.
+
+Support centralized business ownership.
+
+---
+
+# 22. ONLINE STORE AND E-COMMERCE
+
+Build a customer-facing online storefront.
+
+Features:
+
+- Product catalogue.
+- Product categories.
+- Product images.
+- Product descriptions.
+- Product variations.
+- Search.
+- Filters.
+- Shopping cart.
+- Customer registration.
+- Checkout.
+- Order creation.
+- Order tracking.
+- Delivery status.
+- Coupons.
+- Discounts.
+- Product reviews.
+- Customer account.
+- Order history.
+- Digital invoices.
+
+Integrate online orders with inventory and POS.
+
+Prevent overselling using stock reservation and order confirmation logic.
+
+Provide manual bank transfer order confirmation.
+
+Provide payment provider integration points for future use, but do not require a paid provider for the core application.
+
+Do not pretend that an order is paid until payment has been verified.
+
+---
+
+# 23. CUSTOMER LOYALTY AND REWARDS
+
+Build a customer loyalty system.
+
+Features:
+
+- Loyalty registration.
+- Points earning.
+- Points redemption.
+- Customer tiers.
+- VIP rewards.
+- Purchase-based rewards.
+- Loyalty history.
+- Reward expiry configuration.
+- Loyalty reports.
+
+Allow businesses to configure reward rules.
+
+Prevent duplicate reward allocation for the same transaction.
+
+Reverse or adjust loyalty points for refunds and cancellations.
+
+---
+
+# 24. BUSINESS COMMUNICATION AND AUTOMATION
+
+Build an internal automation engine.
+
+AUTOMATIONS:
+
+- Follow-up reminders.
+- Pending quotation reminders.
+- Pending customer payment reminders.
+- Birthday reminders.
+- Low-stock alerts.
+- Reorder alerts.
+- Sales target alerts.
+- Employee task reminders.
+- Daily sales summaries.
+- Weekly business summaries.
+- Monthly performance summaries.
+- Order status notifications.
+- Internal announcements.
+
+COMMUNICATION:
+
+- In-app notifications.
+- Internal messages.
+- Customer notes.
+- Communication history.
+- Email integration points.
+- WhatsApp integration points.
+- SMS integration points.
+
+Important: External SMS, WhatsApp Business messaging and email providers may impose charges or require paid plans.
+
+The core application must remain fully functional without them.
+
+Do not require a paid messaging API.
+
+Provide free in-app notifications and optional user-initiated communication links where appropriate.
+
+Do not automatically send messages without proper user authorization.
+
+---
+
+# 25. BUSINESS INTELLIGENCE AND REPORTING
+
+Create a comprehensive reporting centre.
+
+REPORTS:
+
+SALES:
+- Daily sales.
+- Weekly sales.
+- Monthly sales.
+- Annual sales.
+- Sales by employee.
+- Sales by branch.
+- Sales by product.
+- Sales by category.
+- Sales by payment method.
+
+FINANCE:
+- Profit and loss.
+- Balance sheet.
+- Trial balance.
+- Cash flow.
+- Expenses.
+- Income.
+- Accounts receivable.
+- Accounts payable.
+- Tax summaries.
+
+INVENTORY:
+- Current stock.
+- Stock movement.
+- Stock valuation.
+- Low stock.
+- Out-of-stock.
+- Expired stock.
+- Damaged stock.
+- Stock adjustments.
+
+CUSTOMERS:
+- Customer purchases.
+- Customer debts.
+- Customer acquisition.
+- Customer retention.
+- Customer lifetime value.
+
+SUPPLIERS:
+- Purchase history.
+- Supplier debts.
+- Supplier performance.
+- Payment history.
+
+EMPLOYEES:
+- Employee sales.
+- Attendance.
+- Commissions.
+- Performance.
+
+BRANCHES:
+- Branch revenue.
+- Branch expenses.
+- Branch profitability.
+- Branch stock.
+- Branch comparisons.
+
+EXPORT OPTIONS:
+
+- PDF.
+- Excel.
+- CSV.
+- Print.
+- A4 layout.
+
+Every report must respect user permissions and selected date ranges.
+
+---
+
+# 26. ADVANCED ANALYTICS AND SMART ASSISTANCE
+
+Build intelligent business analysis using locally computed data and free algorithms.
+
+Do not require paid AI services.
+
+Provide:
+
+- Sales trend detection.
+- Best-selling product identification.
+- Slow-moving product identification.
+- Customer purchasing patterns.
+- Salesperson performance analysis.
+- Inventory reorder suggestions.
+- Revenue comparisons.
+- Product profitability analysis.
+- Basic demand forecasting.
+- Customer retention analysis.
+- Unusual transaction alerts.
+
+Any forecast must be labelled as an estimate.
+
+Do not invent historical data or present predictions as guaranteed results.
+
+---
+
+# 27. OFFLINE-FIRST ARCHITECTURE
+
+THIS IS A CORE PRODUCT REQUIREMENT.
+
+The application must work when internet access is unavailable.
+
+Use:
+
+- IndexedDB.
+- Dexie.js.
+- Service Workers.
+- Local caching.
+- Offline transaction queue.
+- Local product catalogue.
+- Local customer records.
+- Local POS operations.
+- Local receipt generation.
+
+Offline-capable features must include:
+
+- POS sales.
+- Cart management.
+- Product search for cached products.
+- Customer lookup for cached customers.
+- Receipt generation.
+- Local sales history.
+- Draft quotations.
+- Draft orders.
+- Local inventory views.
+- Pending transaction management.
+
+Display connection status.
+
+Display synchronization status.
+
+Never delete unsynchronized records automatically.
+
+Do not depend on a network request to complete the local sale operation.
+
+---
+
+# 28. CROSS-DEVICE SYNCHRONIZATION
+
+The application must synchronize data between:
+
+- Windows laptop.
+- Windows desktop.
+- Android phones.
+- iPhones.
+- Android tablets.
+- iPads.
+- Other supported devices.
+
+SYNCHRONIZATION WORKFLOW:
+
+1. User performs an operation.
+2. Application validates the operation locally.
+3. Application creates a unique operation ID.
+4. Application saves the record locally.
+5. Application adds the operation to the synchronization queue.
+6. When online, the application sends eligible operations to the cloud.
+7. Cloud security rules validate permissions and ownership.
+8. Successful operations are marked synchronized.
+9. Other authorized devices receive updates.
+10. Failed operations remain queued for retry.
+
+Use:
+
+- Unique transaction IDs.
+- Idempotency keys.
+- Transaction timestamps.
+- Device identifiers.
+- Tenant identifiers.
+- Operation identifiers.
+- Version numbers.
+- Synchronization checkpoints.
+- Retry handling.
+- Conflict detection.
+
+CONFLICT MANAGEMENT:
+
+Provide safe handling for simultaneous changes.
+
+Examples:
+
+- Two cashiers selling the same product.
+- Two managers editing a customer.
+- Two branches updating inventory.
+- Multiple devices creating transactions offline.
+
+Never silently overwrite completed financial transactions.
+
+Use server-authoritative transaction validation where available.
+
+For stock, use a consistent movement ledger rather than trusting independently edited quantity fields.
+
+Where the free backend cannot provide a required atomic or trusted server-side operation, clearly document the limitation and use a safe alternative rather than claiming unsupported guarantees.
+
+Do not depend on Firebase Cloud Functions because they require a paid billing plan.
+
+---
+
+# 29. DATA BACKUP AND RESTORATION
+
+Build a complete backup system.
+
+Features:
+
+- Export all business records.
+- Export customers.
+- Export products.
+- Export inventory.
+- Export sales.
+- Export suppliers.
+- Export financial records.
+- Export employee records.
+- Export settings.
+- Export audit logs where authorized.
+
+Provide:
+
+- JSON backup.
+- CSV export.
+- Excel export.
+- PDF reports.
+
+Provide a restoration workflow.
+
+Before restoring:
+
+- Validate the backup.
+- Verify business ownership.
+- Check schema version.
+- Detect duplicate records.
+- Create a safety export.
+- Require confirmation.
+
+Support migration between application versions.
+
+Do not claim that a local export is equivalent to an automatically maintained remote backup.
+
+Provide backup reminders.
+
+---
+
+# 30. INVOICE, RECEIPT AND DOCUMENT MANAGEMENT
+
+Build a professional document generator.
+
+DOCUMENT TYPES:
+
+- Sales receipt.
+- Sales invoice.
+- Tax invoice.
+- Quotation.
+- Proforma invoice.
+- Purchase order.
+- Goods received note.
+- Credit note.
+- Debit note.
+- Payment receipt.
+- Customer statement.
+- Supplier statement.
+- Delivery note.
+
+CUSTOMIZATION:
+
+- Company logo.
+- Company name.
+- Company address.
+- Contact details.
+- Tax identification.
+- Document number.
+- Date.
+- Customer information.
+- Product details.
+- Quantity.
+- Unit price.
+- Discounts.
+- Taxes.
+- Total.
+- Amount paid.
+- Outstanding balance.
+- Payment method.
+- Terms and conditions.
+- Authorized signature.
+
+Support:
+
+- A4 printing.
+- Thermal printing.
+- PDF export.
+- Digital receipt sharing.
+- Configurable document numbering.
+
+Use a proper numbering system that prevents duplicate invoice numbers within a business and financial period.
+
+---
+
+# 31. BARCODE AND QR CODE MANAGEMENT
+
+Support:
+
+- Barcode scanning.
+- Barcode generation.
+- Product labels.
+- QR code generation.
+- QR product catalogue.
+- QR invoice verification.
+- QR customer identification where appropriate.
+
+Use device cameras when supported.
+
+Support external USB barcode scanners that operate as keyboard input devices.
+
+Allow product lookup by SKU, barcode or product name.
+
+---
+
+# 32. DEVICE AND INSTALLATION MANAGEMENT
+
+Make the application installable.
+
+PWA REQUIREMENTS:
+
+- Web App Manifest.
+- Application icons.
+- Splash screen.
+- Service Worker.
+- Offline caching.
+- Responsive layout.
+- Install prompt.
+- Standalone display.
+- Application versioning.
+- Update notifications.
+
+SUPPORTED PLATFORMS:
+
+- Windows.
+- Android.
+- iOS.
+- macOS.
+- Tablets.
+- Modern browsers.
+
+Allow multiple authorized devices per user.
+
+Provide:
+
+- Device name.
+- Device type.
+- Last active date.
+- Last synchronization date.
+- Device authorization status.
+- Session revocation.
+
+Never claim that a PWA has native capabilities that are unsupported on a particular device.
+
+---
+
+# 33. SECURITY AND PRIVACY
+
+Implement security as a core architectural requirement.
+
+AUTHENTICATION SECURITY:
+
+- Secure authentication.
+- Strong password handling.
+- Password recovery.
+- Session management.
+- Optional MFA.
+- Device authorization.
+- Login history.
+- Rate limiting where available.
+
+DATABASE SECURITY:
+
+- Firestore Security Rules.
+- Tenant isolation.
+- Role-based permissions.
+- Membership verification.
+- Branch access restrictions.
+- Ownership verification.
+- Input validation.
+- Immutable financial records where practical.
+
+APPLICATION SECURITY:
+
+- HTTPS.
+- Content Security Policy.
+- Safe rendering.
+- XSS prevention.
+- CSRF protection where relevant.
+- Secure file handling.
+- Dependency auditing.
+- Error handling.
+- No exposed secrets.
+- No private keys in frontend code.
+
+IMPORTANT:
+
+Firebase web configuration values are not secret credentials by themselves, but they must be protected by appropriate database rules and service restrictions.
+
+Never put Firebase Admin SDK credentials, service account private keys or privileged secrets inside frontend source code or GitHub repositories.
+
+Never rely on hiding a button as a security measure.
+
+Use actual authorization checks at the database boundary.
+
+AUDIT LOGGING:
+
+Record:
+
+- User ID.
+- Tenant ID.
+- Action.
+- Record affected.
+- Timestamp.
+- Device.
+- Previous value where appropriate.
+- New value where appropriate.
+- Approval information.
+
+Protect audit records from unauthorized modification.
+
+PRIVACY:
+
+Prepare the application for applicable privacy regulations, including GDPR and Nigeria's NDPA where relevant.
+
+Provide:
+
+- Privacy policy.
+- Terms of service.
+- Data export.
+- Account deletion requests.
+- Data retention settings.
+- Consent records where required.
+
+Do not claim regulatory certification without independent assessment.
+
+---
+
+# 34. CUSTOMER SUPPORT AND HELP CENTRE
+
+Build an internal help centre.
+
+Features:
+
+- Frequently asked questions.
+- User guides.
+- Getting started instructions.
+- Support tickets.
+- Ticket categories.
+- Ticket priorities.
+- Ticket status.
+- Admin responses.
+- Ticket history.
+- Knowledge base.
+- Application announcements.
+
+Provide separate support permissions.
+
+---
+
+# 35. SYSTEM SETTINGS
+
+Create a comprehensive settings centre.
+
+BUSINESS SETTINGS:
+- Business profile.
+- Logo.
+- Currency.
+- Country.
+- Time zone.
+- Language.
+- Date format.
+- Tax configuration.
+- Financial year.
+- Business address.
+
+SALES SETTINGS:
+- Default discounts.
+- Sales tax.
+- Invoice numbering.
+- Payment methods.
+- Credit limits.
+- Refund policies.
+
+INVENTORY SETTINGS:
+- Negative stock permission.
+- Reorder levels.
+- Warehouse settings.
+- Stock valuation method.
+- Product units.
+
+EMPLOYEE SETTINGS:
+- Roles.
+- Permissions.
+- Shifts.
+- Attendance.
+- Commission rules.
+
+APPLICATION SETTINGS:
+- Theme.
+- Notifications.
+- Device management.
+- Offline preferences.
+- Synchronization settings.
+- Backup settings.
+- Security settings.
+
+---
+
+# 36. DATABASE DESIGN
+
+Design a well-structured, indexed, versioned database.
+
+Suggested collections:
+
+platformUsers
+tenants
+tenantMembers
+businessProfiles
+businessSettings
+featurePackages
+invitations
+branches
+warehouses
+employees
+roles
+permissions
+customers
+customerGroups
+customerNotes
+leads
+opportunities
+salesStages
+products
+productCategories
+productVariants
+productPrices
+inventory
+stockMovements
+stockTransfers
+stockCounts
+suppliers
+purchaseRequests
+purchaseOrders
+goodsReceived
+purchaseInvoices
+purchaseReturns
+sales
+saleItems
+salePayments
+salesReturns
+refunds
+quotations
+invoices
+receipts
+cashRegisters
+cashShifts
+cashMovements
+paymentMethods
+accounts
+journalEntries
+journalLines
+expenses
+income
+customerPayments
+supplierPayments
+taxRecords
+budgets
+loyaltyAccounts
+loyaltyTransactions
+notifications
+tasks
+automationRules
+onlineOrders
+deliveryRecords
+supportTickets
+auditLogs
+deviceRegistrations
+syncOperations
+applicationSettings
+backupMetadata
+
+Every tenant-owned record must include:
+
+- tenantId.
+- createdAt.
+- updatedAt.
+- createdBy.
+- updatedBy.
+- status where applicable.
+- version where required.
+
+Use server timestamps for cloud records.
+
+Use explicit local timestamps and synchronization metadata for offline records.
+
+Design indexes before deployment.
+
+Avoid inefficient full-collection queries.
+
+Use pagination.
+
+Use appropriate query limits.
+
+Do not allow unlimited unfiltered database downloads.
+
+---
+
+# 37. DATA INTEGRITY AND FINANCIAL TRANSACTION RULES
+
+Implement the following carefully.
+
+Every sale must have:
+
+- Unique sale ID.
+- Tenant ID.
+- Branch ID.
+- Register ID.
+- Cashier ID.
+- Customer ID where applicable.
+- Product lines.
+- Quantity.
+- Price.
+- Discount.
+- Tax.
+- Total.
+- Payment details.
+- Transaction status.
+- Timestamp.
+
+Every completed sale must have a corresponding stock movement and financial record.
+
+Do not allow duplicate processing.
+
+A retry must not create a second sale or a second payment.
+
+Use immutable transaction IDs.
+
+Separate:
+
+- Draft.
+- Pending.
+- Completed.
+- Cancelled.
+- Refunded.
+- Partially refunded.
+
+Use appropriate transaction validation.
+
+When an operation cannot be completed safely, keep it pending and show an understandable explanation.
+
+Implement reconciliation tools to compare sales, payments, stock and accounting records.
+
+---
+
+# 38. PERFORMANCE AND ACCESSIBILITY
+
+The application must be optimized for:
+
+- Low-end Android devices.
+- Older Windows computers.
+- Slow internet connections.
+- Mobile data connections.
+- Small screens.
+- Large displays.
+- Touchscreens.
+- Keyboard navigation.
+
+Requirements:
+
+- Lazy loading.
+- Code splitting.
+- Image optimization.
+- Pagination.
+- Efficient database queries.
+- Caching.
+- Reduced unnecessary rendering.
+- Lightweight animations.
+- Error boundaries.
+- Loading indicators.
+- Accessible forms.
+- Keyboard support.
+- Appropriate contrast.
+- Clear error messages.
+
+Do not make the application excessively heavy.
+
+---
+
+# 39. TESTING AND QUALITY ASSURANCE
+
+Testing is compulsory.
+
+Create automated tests for all major modules.
+
+UNIT TESTS:
+
+- Financial calculations.
+- Tax calculations.
+- Discounts.
+- Profit calculations.
+- Commission calculations.
+- Stock calculations.
+- Currency formatting.
+- Date calculations.
+- Invoice numbering.
+- Permission checks.
+
+INTEGRATION TESTS:
+
+- Customer registration.
+- Product registration.
+- Sales processing.
+- Inventory deduction.
+- Purchase processing.
+- Customer payment.
+- Supplier payment.
+- Refund processing.
+- Accounting entries.
+- Tenant separation.
+- Branch restrictions.
+
+OFFLINE TESTS:
+
+- Offline sales.
+- Offline receipts.
+- Pending transactions.
+- Reconnection.
+- Synchronization.
+- Retry handling.
+- Conflict resolution.
+- Duplicate prevention.
+
+SECURITY TESTS:
+
+- Cross-tenant access attempts.
+- Unauthorized access.
+- Privilege escalation.
+- Invalid document access.
+- Unauthorized refunds.
+- Unauthorized discounts.
+- Data modification attempts.
+
+DEVICE TESTS:
+
+- Windows.
+- Android.
+- iPhone.
+- iPad.
+- Desktop browsers.
+- Mobile browsers.
+
+Do not declare the system production-ready until critical tests pass.
+
+---
+
+# 40. ERROR HANDLING AND SYSTEM MONITORING
+
+Implement:
+
+- Global error boundaries.
+- Friendly error messages.
+- Application logs.
+- Synchronization logs.
+- Failed operation records.
+- Database error handling.
+- Network error handling.
+- Authentication error handling.
+- Import/export error handling.
+- Backup validation.
+
+Do not silently discard errors.
+
+Provide an administrative diagnostic centre.
+
+Display:
+
+- Application status.
+- Connection status.
+- Database connection status.
+- Last synchronization.
+- Pending synchronization count.
+- Failed operations.
+- Application version.
+- Device status.
+
+Do not expose confidential technical details to ordinary users.
+
+---
+
+# 41. DEVELOPMENT AND DEPLOYMENT
+
+Use GitHub for source code management.
+
+The project must include:
+
+- Complete source code.
+- README documentation.
+- Installation instructions.
+- Development instructions.
+- Environment variable examples.
+- Database setup instructions.
+- Security rules.
+- Index configuration.
+- PWA configuration.
+- Deployment instructions.
+- Testing instructions.
+- Backup instructions.
+- Recovery instructions.
+
+Deploy the frontend using GitHub Pages where compatible.
+
+Use a GitHub Actions workflow only within available free usage limits.
+
+Use Firebase Spark for supported backend features.
+
+Never commit secrets.
+
+Provide a safe configuration process.
+
+The system must be capable of being cloned and deployed by another authorized administrator.
+
+Do not assume that GitHub Pages provides a backend server.
+
+Do not use GitHub Actions as an always-on backend.
+
+Do not introduce a paid backend dependency.
+
+---
+
+# 42. FUTURE EXPANSION ARCHITECTURE
+
+Prepare the codebase for optional future modules without making them compulsory.
+
+Possible future additions:
+
+- Advanced payroll.
+- Manufacturing management.
+- Restaurant table management.
+- Restaurant kitchen display.
+- Delivery management.
+- Fleet management.
+- Project management.
+- Advanced procurement.
+- Advanced analytics.
+- Customer self-service.
+- Supplier portal.
+- Franchise management.
+- Advanced e-commerce.
+- Accounting integrations.
+- Payment gateway integrations.
+- External API integrations.
+- Mobile native wrappers.
+
+Future integrations must remain optional.
+
+Do not allow future paid services to break the core free application.
+
+---
+
+# 43. REQUIRED USER EXPERIENCE
+
+The application must provide a polished experience.
+
+DESKTOP:
+
+- Collapsible sidebar.
+- Top navigation.
+- Global search.
+- Notification centre.
+- User profile.
+- Business switcher.
+- Branch switcher.
+- Dashboard widgets.
+
+MOBILE:
+
+- Responsive layout.
+- Compact navigation.
+- Touch-friendly controls.
+- Quick POS access.
+- Mobile search.
+- Mobile notifications.
+- Simplified data tables.
+- Mobile-friendly forms.
+
+POS must prioritize speed and usability.
+
+Provide a consistent design system.
+
+Do not use excessive gradients, cluttered screens or unnecessary animations.
+
+---
+
+# 44. REQUIRED DEMONSTRATION MODE
+
+Create a demonstration environment.
+
+Include clearly identified sample records for:
+
+- A sample retail business.
+- Customers.
+- Products.
+- Suppliers.
+- Employees.
+- Sales.
+- Inventory.
+- Expenses.
+- Branches.
+- Reports.
+
+Demonstration records must be separated from production data.
+
+Provide a way to reset the demo environment.
+
+Never mix demo transactions with actual business financial records.
+
+---
+
+# 45. IMPLEMENTATION INSTRUCTIONS
+
+Do not attempt to generate every module in one uncontrolled code dump.
+
+Develop systematically.
+
+STEP 1:
+Inspect the development environment and existing project.
+
+STEP 2:
+Prepare the complete architecture.
+
+STEP 3:
+Create the application structure.
+
+STEP 4:
+Configure the design system.
+
+STEP 5:
+Implement authentication.
+
+STEP 6:
+Implement multi-tenancy and tenant security.
+
+STEP 7:
+Implement business onboarding.
+
+STEP 8:
+Implement dashboard.
+
+STEP 9:
+Implement customers, products and suppliers.
+
+STEP 10:
+Implement inventory.
+
+STEP 11:
+Implement POS and sales.
+
+STEP 12:
+Implement CRM and sales pipeline.
+
+STEP 13:
+Implement purchasing.
+
+STEP 14:
+Implement financial and accounting modules.
+
+STEP 15:
+Implement employees and branches.
+
+STEP 16:
+Implement reporting and analytics.
+
+STEP 17:
+Implement offline storage.
+
+STEP 18:
+Implement synchronization.
+
+STEP 19:
+Implement online store.
+
+STEP 20:
+Implement automation and loyalty.
+
+STEP 21:
+Implement super administrator panel.
+
+STEP 22:
+Implement backups and restoration.
+
+STEP 23:
+Implement security auditing.
+
+STEP 24:
+Run automated and manual tests.
+
+STEP 25:
+Fix all identified defects.
+
+STEP 26:
+Prepare final deployment.
+
+STEP 27:
+Produce complete technical documentation.
+
+At the end of each phase:
+
+- Explain what has been completed.
+- Identify incomplete features.
+- Run relevant tests.
+- Fix errors.
+- Check existing modules for regressions.
+- Preserve working functionality.
+- Continue to the next phase.
+
+Do not replace functional existing modules with static mockups.
+
+Do not remove existing features when introducing new ones.
+
+Do not leave TODO placeholders for core functionality.
+
+Do not claim a module is complete merely because its page has been created.
+
+---
+
+# 46. FINAL ACCEPTANCE CRITERIA
+
+The project is only considered complete when:
+
+1. The application launches successfully.
+2. User registration works.
+3. Login works.
+4. Password recovery works.
+5. Business registration works.
+6. Multiple tenants can register.
+7. Tenant data is isolated.
+8. Multiple users can access authorized businesses.
+9. Role-based permissions work.
+10. Products can be registered.
+11. Customers can be registered.
+12. Suppliers can be registered.
+13. Inventory works.
+14. POS works.
+15. Sales can be completed.
+16. Receipts can be printed.
+17. Barcode scanning works on supported devices.
+18. Inventory updates correctly.
+19. Customer payments work.
+20. Supplier payments work.
+21. Refunds work.
+22. Accounting records reconcile.
+23. CRM works.
+24. Sales pipeline works.
+25. Purchase management works.
+26. Employee management works.
+27. Multi-branch management works.
+28. Multi-currency support works.
+29. Reports work.
+30. PDF exports work.
+31. Excel exports work.
+32. Customer loyalty works.
+33. E-commerce orders work.
+34. Offline sales work.
+35. Synchronization works.
+36. Duplicate transactions are prevented.
+37. Data export works.
+38. Backup restoration works.
+39. PWA installation works.
+40. The platform owner can manage tenants.
+41. The application can be deployed using the documented free setup.
+42. No mandatory paid service exists.
+43. No credit card is required for the supported initial infrastructure.
+44. No exposed privileged secrets exist.
+45. Critical security tests pass.
+46. Critical application errors are resolved.
+
+---
+
+# 47. FINAL DELIVERY REQUIREMENTS
+
+Deliver the following:
+
+1. Complete SALESFLOW 360 source code.
+2. Fully functional frontend.
+3. Authentication system.
+4. Multi-tenant architecture.
+5. Super administrator panel.
+6. Business owner dashboard.
+7. CRM.
+8. Sales pipeline.
+9. POS.
+10. Inventory management.
+11. Supplier management.
+12. Purchasing.
+13. Financial management.
+14. Accounting foundation.
+15. Employee management.
+16. Multi-branch management.
+17. E-commerce.
+18. Customer loyalty.
+19. Reporting centre.
+20. Offline engine.
+21. Synchronization engine.
+22. Backup and restore system.
+23. PWA installation configuration.
+24. Security rules.
+25. Database indexes.
+26. Automated tests.
+27. Deployment configuration.
+28. Technical documentation.
+29. User documentation.
+30. Administrator documentation.
+
+Provide a final report showing:
+
+- Completed modules.
+- Partially completed modules.
+- Outstanding defects.
+- Tests passed.
+- Tests failed.
+- Deployment URL.
+- Installation instructions.
+- Firebase configuration instructions.
+- Free infrastructure limitations.
+- Backup and recovery instructions.
+
+Do not fabricate deployment URLs or test results.
+
+---
+
+# 48. FINAL DEVELOPMENT DIRECTIVE
+
+Build SALESFLOW 360 as a serious, commercially resellable, international business software product.
+
+Think beyond a simple POS.
+
+Think beyond a simple CRM.
+
+Build a unified business ecosystem that connects:
+
+CUSTOMERS + LEADS + SALES + POS + INVENTORY + PURCHASING + FINANCE + ACCOUNTING + EMPLOYEES + BRANCHES + E-COMMERCE + REPORTING + AUTOMATION.
+
+Every component must communicate correctly with the other components.
+
+A sale must update inventory.
+
+An inventory purchase must update stock and financial records.
+
+A payment must update the correct customer or supplier balance.
+
+A refund must correctly reverse applicable accounting and inventory entries.
+
+A customer profile must show its complete purchase history.
+
+A branch manager must only see authorized branch information.
+
+A business owner must see consolidated business performance.
+
+Different businesses must never access one another's confidential information.
+
+An offline sale must be preserved and safely synchronized.
+
+A synchronization retry must never duplicate a financial transaction.
+
+A platform administrator must be able to onboard and manage multiple independent client businesses.
+
+The application must remain usable without compulsory paid services.
+
+Never sacrifice financial accuracy, data integrity, security or user experience for the sake of development speed.
+
+Do not stop at designing the interface.
+
+Do not stop at creating the dashboard.
+
+Do not stop at implementing login.
+
+Build, integrate, test, debug and document the complete product.
+
+**THE FINAL OBJECTIVE:**
+
+Deliver SALESFLOW 360 — a beautiful, reliable, installable, offline-first, multi-tenant, cross-device, commercially resellable CRM, POS and Business ERP platform, built on a strictly no-credit-card, no-mandatory-paid-services foundation.
+
+**MAKE IT PROFESSIONAL. MAKE IT FUNCTIONAL. MAKE IT SECURE. MAKE IT RESALE-READY.**
+
+END OF MASTER DEVELOPMENT PROMPT.
