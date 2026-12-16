@@ -725,7 +725,12 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       await processSyncQueue(tenant.id);
       if (pullAfterPush) {
-        await pullTenantFromCloud(tenant.id);
+        // Do not pull remote snapshots over local data while any writes remain
+        // pending or failed. The user can retry sync without risking local edits.
+        const syncStatus = await getSyncStatusSummary(tenant.id);
+        if (syncStatus.pendingCount === 0 && syncStatus.failedCount === 0 && !syncStatus.quotaExceeded) {
+          await pullTenantFromCloud(tenant.id);
+        }
       }
       await get().refreshWorkspaceData();
     } finally {

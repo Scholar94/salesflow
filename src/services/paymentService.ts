@@ -680,7 +680,15 @@ export async function processAdvancedPosCheckout(params: {
   );
   const shortfall = roundMoney(Math.max(0, summary.total - nonCreditSettled));
 
-  // If paymentType is partial, credit_sale, pay_later, or an explicit customer_credit row exists, shortfall becomes customer debt
+  // Explicit customer-credit allocations must exactly match the unpaid balance.
+  // This prevents a stale/oversized credit row from creating debt on an otherwise
+  // fully settled sale or allocating more debt than the invoice balance.
+  if (explicitCreditRowTotal > 0 && explicitCreditRowTotal !== shortfall) {
+    throw new Error(
+      `Customer credit allocation (${explicitCreditRowTotal}) must equal the remaining balance (${shortfall}).`
+    );
+  }
+
   let customerDebtCreated = 0;
   if (
     params.paymentType === 'credit_sale' ||
@@ -688,7 +696,7 @@ export async function processAdvancedPosCheckout(params: {
     params.paymentType === 'partial' ||
     explicitCreditRowTotal > 0
   ) {
-    customerDebtCreated = shortfall > 0 ? shortfall : explicitCreditRowTotal;
+    customerDebtCreated = shortfall;
   } else if (shortfall > 0) {
     throw new Error(
       `Allocated payment (${nonCreditSettled}) is less than sale total (${summary.total}). Select Partial Payment or Credit Sale to charge remaining balance to customer account.`

@@ -6,6 +6,9 @@ import {
   getDocs,
   limit,
   query,
+  orderBy,
+  startAfter,
+  documentId,
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
@@ -264,14 +267,50 @@ export async function pullTenantFromCloud(tenantId: string): Promise<{
   let pulled = 0;
   try {
     for (const colName of SYNCABLE_COLLECTIONS) {
-      const q = query(collection(db, 'tenants', tenantId, colName), limit(200));
-      const snap = await getDocs(q);
-      if (snap.empty) continue;
-      const table = (localDb as unknown as Record<string, { bulkPut: (rows: unknown[]) => Promise<unknown> }>)[colName];
+      const table = (localDb as unknown as Record<string, {
+        bulkPut: (rows: unknown[]) => Promise<unknown>;
+      }>)[colName];
       if (!table) continue;
-      const rows = snap.docs.map((d) => ({ ...d.data(), id: d.id, _syncStatus: 'synced' }));
-      await table.bulkPut(rows);
-      pulled += rows.length;
+
+      // Derive dirty document IDs from the durable sync queue. Local entity
+      // _syncStatus is not authoritative after an upload succeeds.
+      const dirtyOps = await localDb.syncQueue
+        .where('tenantId')
+        .equals(tenantId)
+        .and((op) =>
+          op.collection === colName &&
+          (op.status === 'pending' || op.status === 'syncing' || op.status === 'failed')
+        )
+        .toArray();
+      const dirtyDocIds = new Set(dirtyOps.map((op) => op.docId));
+
+      // Page through the complete collection instead of silently truncating at 200.
+      let lastDoc: import('firebase/firestore').QueryDocumentSnapshot | undefined;
+      while (true) {
+        const baseQuery = query(
+          collection(db, 'tenants', tenantId, colName),
+          orderBy(documentId()),
+          limit(200)
+        );
+        const pageQuery = lastDoc
+          ? query(collection(db, 'tenants', tenantId, colName), orderBy(documentId()), startAfter(lastDoc), limit(200))
+          : baseQuery;
+        const snap = await getDocs(pageQuery);
+        if (snap.empty) break;
+
+        const rows: Record<string, unknown>[] = [];
+        for (const remoteDoc of snap.docs) {
+          // Never overwrite a document with queued or failed local writes.
+          if (dirtyDocIds.has(remoteDoc.id)) continue;
+          rows.push({ ...remoteDoc.data(), id: remoteDoc.id, _syncStatus: 'synced' });
+        }
+        if (rows.length) {
+          await table.bulkPut(rows);
+          pulled += rows.length;
+        }
+        lastDoc = snap.docs[snap.docs.length - 1];
+        if (snap.size < 200) break;
+      }
     }
     await localDb.meta.put({ key: 'quotaExceeded', value: false });
     await localDb.meta.put({ key: 'lastSyncAt', value: new Date().toISOString() });
