@@ -36,7 +36,62 @@ import { SettingsPage } from './modules/settings/SettingsPage';
 import { StorefrontPage } from './modules/storefront/StorefrontPage';
 import { SuppliersPage } from './modules/suppliers/SuppliersPage';
 import { useAppStore } from './store/useAppStore';
-import { canAccessModule } from './utils/calculations';
+import { PermissionKey, RoleKey } from './types/erp';
+import { hasRolePermission } from './utils/calculations';
+
+function checkModuleAccess(
+  moduleKey: string,
+  role: RoleKey | string | undefined,
+  permissions?: PermissionKey[]
+): boolean {
+  if (!role) return false;
+  const hasAny = (...perms: PermissionKey[]) =>
+    perms.some((p) => hasRolePermission(role, p, permissions));
+
+  switch (moduleKey) {
+    case 'dashboard':
+    case 'help':
+    case 'storefront':
+    case 'sales':
+    case 'crm':
+    case 'leads':
+    case 'pipeline':
+    case 'loyalty':
+    case 'products':
+    case 'inventory':
+      return hasAny('view');
+    case 'pos':
+      return hasAny('create', 'approve', 'system_settings');
+    case 'customer_accounts':
+      return hasAny('view_customer_balances', 'finance_access');
+    case 'suppliers':
+    case 'purchases':
+      return hasAny('finance_access', 'approve', 'export', 'branch_management', 'system_settings');
+    case 'finance':
+    case 'accounting':
+      return hasAny('finance_access');
+    case 'payments':
+      return hasAny('finance_access', 'reconcile_payments', 'reverse_payments');
+    case 'reconciliation':
+      return hasAny('reconcile_payments', 'finance_access');
+    case 'employees':
+      return hasAny('user_management', 'finance_access', 'approve');
+    case 'branches':
+      return hasAny('branch_management', 'system_settings');
+    case 'reports':
+    case 'analytics':
+      return hasAny('export', 'finance_access', 'approve');
+    case 'automations':
+      return hasAny('system_settings', 'approve');
+    case 'backup':
+    case 'settings':
+      return hasAny('system_settings');
+    case 'audit':
+      return hasAny('system_settings', 'user_management', 'finance_access');
+    default:
+      return true;
+  }
+}
 
 function ProtectedModule({
   moduleKey,
@@ -49,7 +104,7 @@ function ProtectedModule({
   if (
     moduleKey === 'super_admin'
       ? !platformUser?.isSuperAdmin
-      : !canAccessModule(moduleKey, activeMembership?.role, activeMembership?.permissions)
+      : !checkModuleAccess(moduleKey, activeMembership?.role, activeMembership?.permissions)
   ) {
     return (
       <div className="max-w-lg mx-auto mt-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-3">
@@ -86,7 +141,7 @@ function AppShell() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F3F6FA] dark:bg-[#101827] text-[#10213D] dark:text-white">
         <div className="text-center space-y-3">
-          <img src="/icon.svg" alt="SALESFLOW 360" className="w-12 h-12 rounded-xl mx-auto" />
+          <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="SALESFLOW 360" className="w-12 h-12 rounded-xl mx-auto" />
           <div className="text-sm font-semibold">Initializing SALESFLOW 360...</div>
         </div>
       </div>
@@ -139,9 +194,10 @@ function AppShell() {
 }
 
 export default function App() {
+  const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
   return (
     <ErrorBoundary>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <AppShell />
       </BrowserRouter>
     </ErrorBoundary>
