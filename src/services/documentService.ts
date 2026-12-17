@@ -1259,3 +1259,391 @@ export function downloadBlob(blob: Blob, filename: string): void {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+export const APP_GUIDE_SECTIONS: Array<{
+  title: string;
+  intro: string;
+  bullets: string[];
+}> = [
+  {
+    title: '1. Authentication, Onboarding & Multi-Tenant Architecture',
+    intro:
+      'SALESFLOW 360 is an offline-first, multi-tenant ERP platform running on React, TypeScript, IndexedDB (Dexie.js), and Firebase Spark (Auth + Firestore) with strict per-business isolation.',
+    bullets: [
+      'Sign In & Verification: Authenticate via Google Sign-In or Email/Password, or explore freely inside the local Demo Sandbox before creating a live workspace.',
+      'Create or Join Business: Owners create a workspace (setting base currency, country, invoice prefix, overpayment policy, and store credit expiry). Staff join by pasting an Invitation ID from Employees & HR.',
+      'Offline-First Architecture: Every transaction persists immediately in browser IndexedDB, queues idempotently, and syncs to Firestore automatically when online without paid gateways or third-party APIs.',
+      'Zero Automatic Taxes: All product lines, POS totals, invoices, and receipts calculate with 0% automatic tax.',
+    ],
+  },
+  {
+    title: '2. Overview: Executive Dashboard & Global Workspace Controls',
+    intro:
+      'The Dashboard provides a real-time command center filtered by your active branch or consolidated across the entire company (for admins).',
+    bullets: [
+      'Executive KPIs: Monitor today/period revenue, total orders, outstanding customer debt, low-stock alerts, active leads, and profit metrics in your base currency.',
+      'Header Controls: Use Global Search to jump to products, customers, or invoices; check Notifications; toggle Light/Dark theme; monitor Online/Offline sync queue; and install as a PWA.',
+      'Branch Switcher: Admins can view "All Branches (Consolidated)" or drill into one store; branch-scoped roles are locked to their assigned branch(es).',
+    ],
+  },
+  {
+    title: '3. Sales & POS: POS Terminal & Fast Customer Search',
+    intro:
+      'Built for rapid counter checkout with barcode scanning, searchable customer lookup, live financial visibility, and shift cash accountability.',
+    bullets: [
+      'Product & Barcode Lookup: Search by name, SKU, or barcode, filter by category, or scan barcodes with USB scanners / device camera.',
+      'Fast Customer Combobox: Type a customer name, company, phone, or email and navigate with Arrow Down/Up + Enter to select instantly across large customer directories.',
+      'Live Customer Financial Summary Panel: Selecting any customer immediately shows Debt Balance, Credit Limit, Available Credit, Overdue Debt, Advance Deposit Balance, Store Credit Balance, Total Purchases, Total Payments, Last Purchase Date, and Last Payment Date.',
+      'Hold Drafts & Cash Shifts: Hold incomplete orders as drafts and recall them later; open cash shifts with an opening float and close shifts with expected vs. actual cash variance tracking.',
+      'Price & Discount Controls: Only roles with discount/approve/admin permissions can override retail unit prices or apply line/order discounts (blocked for Sales Reps).',
+    ],
+  },
+  {
+    title: '4. Sales & POS: Dynamic Split Payments & Overpayment Policy',
+    intro:
+      'Clicking CHECKOUT opens the interactive Split Payment Checkout Window where one sale can be settled across multiple payment methods at once.',
+    bullets: [
+      '7 Supported Payment Modes: Cash, Bank Transfer, POS / Debit & Credit Card, Store Credit, Customer Advance Payment, Customer Credit / Pay Later, and Configurable Custom Methods.',
+      'Single Sale, Linked Allocations: Paying e.g. Cash + Transfer + Card + Store Credit + Advance + Credit creates ONE Sale with separate linked PaymentAllocation rows—never duplicate sales.',
+      'Validation Guardrails: Prevents duplicate allocation, blocks over-spending Store Credit or Advance balances, checks payment dates/references, and blocks unauthorized credit creation.',
+      'Configurable Overpayment Policy: Automatically returns Cash Change, deposits excess as Customer Advance Payment (Account 2200), or converts excess into Store Credit (Account 2210).',
+    ],
+  },
+  {
+    title: '5. Sales & POS: Credit Sales, Credit Limits & Manager Overrides',
+    intro:
+      'Authorized staff can approve Pay Later / Credit / Partial sales while protecting cashflow through automated limit and overdue debt rules.',
+    bullets: [
+      'Payment Types: Choose Full Payment, Partial Payment, Credit Sale, Pay Later, or Split Payment at checkout.',
+      'Credit Limit & Overdue Verification: Requires a registered customer. Computes proposed debt + live debt against approved Credit Limit and blocks overdue accounts.',
+      'Credit Terms & Reminders: Supports Immediate, 7d, 14d, 30d, 45d, 60d, and Custom Due Dates with WhatsApp/Email payment reminders in Customer Accounts.',
+      'Authorized Manager Override: Over-limit or overdue credit sales cannot be approved silently—managers must supply an override reason, creating an immutable CreditApproval audit record.',
+    ],
+  },
+  {
+    title: '6. Sales & POS: Sales History, Invoices, Quotations & 6-Option Refunds',
+    intro:
+      'Track all completed sales, drafts/quotations, partial settlements, receipts, and full or partial refunds in one searchable ledger.',
+    bullets: [
+      'Invoices & Receipts: View or download A4 Invoice PDFs, 80mm Thermal Receipts, Detailed Customer Receipts, or export the sales table to Excel.',
+      '6-Option Refund Engine: Refund eligible items via Cash, Bank Transfer, Card Reversal, Issue Store Credit, Add to Advance Balance, or Apply to Customer Debt (reducing receivables first).',
+      'Financial & Stock Reversal: Restores inventory stock, updates customer wallets/debt, writes a Credit Note PDF, posts balanced reversal journals, and blocks double refunds.',
+    ],
+  },
+  {
+    title: '7. Sales & POS: Online Storefront',
+    intro:
+      'Provide a clean customer-facing digital storefront synced directly with your active product catalog and stock availability.',
+    bullets: [
+      'Catalog Sync: Displays active products, pricing, categories, and live stock status without needing external e-commerce subscriptions.',
+      'Order Capture: Customer storefront orders flow into your sales/order records with consistent inventory and pricing.',
+    ],
+  },
+  {
+    title: '8. Detailed Customer Receipts (Thermal, A4 PDF, Text & QR)',
+    intro:
+      'Every sale stores a CustomerReceiptSnapshot and links live wallet & account records so customer receipts are always complete and audit-ready.',
+    bullets: [
+      'Full Customer Identity: Shows Customer Name, Company, Phone, Email, Address, Category, Loyalty Tier & Points Earned/Balance, Cashier, and Branch.',
+      'Itemized Products & Split Payments: Lists every product bought (qty, unit price, discount, line total, 0% tax) and every payment allocation row with reference numbers.',
+      'Store Credit Account Section: Shows Store Credit Before, Used on Sale, Added, Remaining After Sale, Live Balance, Total Issued, Total Redeemed, and Expiry.',
+      'Advance Payment Account Section: Shows Advance Before, Used on Sale, Added, Remaining After Sale, Live Advance Balance, and linked Deposit Receipt Numbers.',
+      'Debit & Credit Summary: Shows Previous Debt, Debt Added/Reduced, New Outstanding Debt, Credit Limit, Available Credit, Overdue Debt, Open Debt Invoices, and QR verification.',
+    ],
+  },
+  {
+    title: '9. CRM & Growth: Customers Directory & 360 Profile',
+    intro:
+      'Manage customer relationships, communication notes, credit profiles, lifetime purchases, and direct debt repayments.',
+    bullets: [
+      'Customer Directory: Search by name, company, phone, or email; filter by category (Retail, Wholesale, VIP, Corporate, Regular, Potential, Inactive) and archived status.',
+      '360 Profile Drawer: View Lifetime Value, Debt, Advance, Store Credit, Purchase History with one-click Detailed Receipts, WhatsApp/Email links, and Activity Notes.',
+      'Role Protection: Bulk CSV Import, Excel Export, Archive/Restore, Credit Limit changes, and Debt Repayment collection inside CRM are restricted to authorized roles.',
+    ],
+  },
+  {
+    title: '10. CRM & Growth: Leads Management',
+    intro:
+      'Capture inbound and outbound prospects before they become paying customers so no inquiry slips through the cracks.',
+    bullets: [
+      'Lead Tracking: Record contact details, lead source, interest value, status (New, Contacted, Qualified, Lost), and follow-up dates.',
+      'Qualification Workflow: Update notes and convert qualified leads cleanly into active CRM customer profiles or pipeline opportunities.',
+    ],
+  },
+  {
+    title: '11. CRM & Growth: Sales Pipeline',
+    intro:
+      'Visualize B2B and high-value retail deals moving across structured pipeline stages.',
+    bullets: [
+      'Stage Management: Track deals across Prospecting, Proposal/Quote, Negotiation, Won, and Lost stages with expected revenue totals.',
+      'CRM Integration: Link pipeline opportunities directly to CRM customers and jump straight to POS or invoicing when won.',
+    ],
+  },
+  {
+    title: '12. CRM & Growth: Loyalty & Rewards',
+    intro:
+      'Reward repeat customers with automatic loyalty points and tier progression tied directly to POS checkouts.',
+    bullets: [
+      'Tiers & Points: Customers automatically earn points on purchases and progress through loyalty tiers (Bronze, Silver, Gold, Platinum).',
+      'POS Redemption: Eligible customers can redeem loyalty points directly on the POS Terminal as an order discount (with points balances tracked on detailed receipts).',
+    ],
+  },
+  {
+    title: '13. Inventory & Supply: Products & Catalog Management',
+    intro:
+      'Central product master with SKU/barcodes, multi-tier pricing, product variants, expiry dates, and printable barcode/QR labels.',
+    bullets: [
+      'Multi-Tier Pricing & Variants: Configure Cost Price, Retail, Wholesale, and Special/Promo prices, plus size/color/pack variants and batch/expiry numbers.',
+      'Barcode & QR Label Printing: Generate CODE128 barcodes and QR product labels on demand for shelf tags or item stickers.',
+      'Role Security: Cost Prices, Add/Edit Product actions, and Excel Catalog Export are hidden from Sales Reps while keeping Barcode Labels accessible.',
+    ],
+  },
+  {
+    title: '14. Inventory & Supply: Inventory & Stock Ledger',
+    intro:
+      'Real-time multi-branch stock tracking with audit-logged adjustments and low-stock reorder alerts.',
+    bullets: [
+      'Automatic Deductions & Restorations: Completed POS sales deduct branch stock automatically; refunds and returns restore stock with full movement history.',
+      'Stock Adjustments & Alerts: Record manual stock counts, damaged/expired write-offs, or restocks and monitor items at or below Reorder Level.',
+      'Negative Stock Policy: Configurable in Settings to either block out-of-stock POS sales or permit controlled negative stock.',
+    ],
+  },
+  {
+    title: '15. Inventory & Supply: Suppliers Directory',
+    intro:
+      'Maintain approved vendor records, payment terms, and supplier balances alongside purchasing history.',
+    bullets: [
+      'Vendor Profiles: Store supplier company names, contacts, tax IDs, phone/email details, and preferred product links.',
+      'Payables Visibility: Track vendor balances arising from received Purchase Orders and supplier returns (restricted to authorized procurement/admin/finance roles).',
+    ],
+  },
+  {
+    title: '16. Inventory & Supply: Purchasing & Goods Received Notes (GRN)',
+    intro:
+      'Streamline procurement from Purchase Order creation through Goods Received Notes and purchase returns.',
+    bullets: [
+      'Purchase Orders & GRN: Issue POs to suppliers and receive items into branch inventory—automatically updating product stock, branch stock, and Inventory/Accounts Payable ledgers.',
+      'Purchase Returns: Return defective or excess goods back to suppliers with full inventory and financial ledger adjustments.',
+    ],
+  },
+  {
+    title: '17. Finance & Teams: Finance & Cashbook',
+    intro:
+      'Record day-to-day operating expenses, non-POS income, and cash/bank cashbook movements with balanced accounting entries.',
+    bullets: [
+      'Expense & Income Tracking: Log rent, utilities, transport, salaries, and miscellaneous cash/bank income with categories and payment methods.',
+      'Net Cashflow Monitoring: Tracks cashbook inflows vs. operating outflows alongside POS and debt collection cash movements.',
+    ],
+  },
+  {
+    title: '18. Finance & Teams: Customer Accounts, Advances, Store Credit & Debt Recovery',
+    intro:
+      'Dedicated financial control center separating Customer Debt (Receivables), Advance Deposits (Liability 2200), and Store Credit (Liability 2210).',
+    bullets: [
+      'Consistent Accounting Definitions: Customer Debit increases amount owed; Customer Credit reduces amount owed; Debt is unpaid receivables; Advance & Store Credit are liabilities.',
+      'Advance Deposit Management: Record deposits (never recognized as revenue until delivered), apply FIFO across purchases, transfer between orders, or issue authorized deposit refunds.',
+      'Store Credit Wallet: Issue credits from returns, promos, or adjustments; view issued/redeemed/expired/available balances; apply or reverse credits with expiry checks.',
+      'Multi-Invoice Debt Collection: Settle open debt invoices using split payment rows via Oldest-First (FIFO) or manual invoice allocation without duplicating sales revenue.',
+      'Statements & Reminders: View full Debit/Credit/Running Balance/Advance/Store Credit history, send payment reminders, and export PDF/Excel/CSV statements.',
+    ],
+  },
+  {
+    title: '19. Finance & Teams: Payment Intelligence Hub & 11 Reports',
+    intro:
+      'Real-time payment analytics, configurable payment methods, transaction ledger, and authorized payment reversals.',
+    bullets: [
+      '12 Live Payment KPIs: Cash Received, Bank Transfers, POS/Card, Store Credit Issued/Redeemed, Advances Collected/Used, Credit Sales Issued, Debt Recovered, Overdue Debt, Refunds, and Unreconciled Total.',
+      '11 Financial Reports: Export PDF/Excel reports by Method, Daily Summary, Cashier, Branch, Customer Debt, Credit Limits, Advance Payments, Store Credit, Refunds, Collections, and Allocations.',
+      'Custom Methods & Reversals: Admins/Finance can add or toggle configurable payment methods and reverse erroneous payment transactions with full audit logging.',
+    ],
+  },
+  {
+    title: '20. Finance & Teams: Reconciliation & Bank/Terminal Verification',
+    intro:
+      'Verify non-cash transfer/card references manually and audit cashier shift variances without paid bank feeds.',
+    bullets: [
+      'Manual Reference Verification: Review Bank Transfer and POS/Card reference numbers and mark them Verified or Disputed.',
+      'Automated Discrepancy Audit: Run period reconciliations to automatically flag Missing References, Duplicate References, Unverified Transfers, and Cashier Shift Cash Variances.',
+      'Discrepancy Resolution: Resolve audited discrepancies with manager resolution notes and timestamps.',
+    ],
+  },
+  {
+    title: '21. Finance & Teams: Accounting & Double-Entry General Ledger',
+    intro:
+      'Automated, balanced double-entry bookkeeping running silently behind every POS checkout, advance deposit, store credit, debt collection, refund, and expense.',
+    bullets: [
+      'Standard Chart of Accounts: Cash (1000), Bank/POS Clearing (1010), Accounts Receivable (1100), Inventory (1200), Accounts Payable (2000), Customer Advances (2200), Store Credit Liability (2210), Sales Revenue (4000), Sales Returns (4100), and COGS (5000).',
+      'Immutable Journal Ledger: Every journal entry balances Debits = Credits; corrections use explicit Reversal entries instead of silent deletion.',
+      'Trial Balance & Financial Statements: Inspect live account balances, verify Trial Balance equality, and review Profit & Loss performance.',
+    ],
+  },
+  {
+    title: '22. Finance & Teams: Employees, Roles, Invitations & HR Payroll',
+    intro:
+      'Onboard staff securely with scoped roles, track branch assignments, and calculate sales commissions and payroll.',
+    bullets: [
+      'Team Invitations: Generate unique Invitation IDs bound to an employee email, role, and assigned branches.',
+      'Commissions & Payroll: Track employee base salaries, commission rates tied to sales performance, and payroll disbursements.',
+    ],
+  },
+  {
+    title: '23. Finance & Teams: Branches & Multi-Store Operations',
+    intro:
+      'Operate single or multi-location retail/wholesale networks from one tenant workspace.',
+    bullets: [
+      'Store Setup: Create branches with independent addresses, phones, registers, and branch-level stock tracking.',
+      'Consolidated vs. Branch Scope: Admins monitor all branches together or individually, while branch-scoped staff see only assigned branches.',
+    ],
+  },
+  {
+    title: '24. Intelligence & System: Reports & Exports',
+    intro:
+      'Generate structured operational and financial reports across sales, inventory valuation, customer aging, and expenses.',
+    bullets: [
+      'Date & Branch Filtering: Slice reports by branch and custom date ranges.',
+      'Multi-Format Output: Export clean tables directly to PDF (.pdf), Excel (.xlsx), or CSV (.csv) for external accountants or management review.',
+    ],
+  },
+  {
+    title: '25. Intelligence & System: Smart Analytics',
+    intro:
+      'Interactive visual analytics highlighting sales momentum, product margins, payment mix, and customer trends.',
+    bullets: [
+      'Visual Charts: Powered by Recharts to compare daily/monthly sales velocity, top-performing SKUs, category share, and cash vs. credit ratios.',
+      'Actionable Insights: Spot slow-moving inventory, peak checkout hours, and high-value VIP customer cohorts.',
+    ],
+  },
+  {
+    title: '26. Intelligence & System: Automations, Backup, Audit & Super Admin',
+    intro:
+      'Operational safeguards covering automated alerts, portable JSON backups, immutable audit trails, and platform diagnostics.',
+    bullets: [
+      'Automations: Configure rule-based triggers for low stock, overdue debt follow-up, and WhatsApp/Email outreach.',
+      'Backup & Restore: Download complete portable JSON snapshots of your entire tenant database and validate/restore backups offline anytime.',
+      'Audit & Sync Diagnostics: Inspect chronological Audit Logs, monitor IndexedDB Sync Queue (pending/failed items), trigger manual sync, and view Firebase quota status.',
+      'Platform Super Admin: Available exclusively to the authorized Platform Super Admin for tenant health & support tickets (only inspects tenant records if Support Access is enabled).',
+    ],
+  },
+  {
+    title: '27. Intelligence & System: Business Settings, RBAC Matrix & Privacy',
+    intro:
+      'Configure workspace identity, payment/offline policies, role permissions, and GDPR/NDPA data compliance.',
+    bullets: [
+      'Business & Branding: Edit display name, base currency, country, date format, language, invoice prefix, TIN/VAT ID, logo URL, and accent color.',
+      'Payment & Offline Policies: Set default Overpayment Policy, Store Credit Expiry Days, Allow Offline Cash Sales, Require Online Wallet Verification, Allow Negative Stock, and Support Diagnostic Access.',
+      'Sales Rep vs. Admin Permissions: Business Owners / Company Admins hold all 28 permissions and full access to all 26+ modules. Sales Reps hold 11 scoped permissions (POS, credit sales within limit, store credit/advance redemption, CRM/leads/pipeline, catalog & inventory view) and are strictly blocked from cost margins, retail price overrides, discounts, product edits, bulk exports, credit limit edits, refunds, debt collection, payment reversals, reconciliation, Accounting, Finance, HR, Branches, Suppliers, Purchases, Automations, Audit, Backups, and Settings.',
+      'Privacy & Compliance: Export all business & personal data (JSON), review privacy terms, or log a GDPR/NDPA workspace deletion request.',
+    ],
+  },
+  {
+    title: '28. Help Center, Knowledge Base, PWA & GitHub Pages Deployment',
+    intro:
+      'Self-service troubleshooting, support ticket escalation, offline PWA installation, and cloud/static hosting guidance.',
+    bullets: [
+      'Help Center & Support Tickets: Browse FAQ topics, download this Comprehensive Guide PDF anytime, and submit support tickets tracked per workspace.',
+      'Progressive Web App (PWA): Install SALESFLOW 360 on desktop or mobile browsers for standalone offline-ready app launch.',
+      'Firebase Spark Quota & Hosting: If daily Firestore quota is reached, IndexedDB keeps full operations running locally; for GitHub Pages hosting, ensure your GitHub Pages domain is listed under Firebase Console -> Authentication -> Authorized domains.',
+    ],
+  },
+];
+
+export function buildComprehensiveAppGuidePdf(tenantName = 'SALESFLOW 360'): jsPDF {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const pageWidth = 210;
+  const pageHeight = 297;
+  const marginX = 14;
+  const contentWidth = pageWidth - marginX * 2;
+  let y = 18;
+
+  const drawCoverHeader = () => {
+    doc.setFillColor(16, 33, 61);
+    doc.rect(0, 0, pageWidth, 38, 'F');
+    doc.setFillColor(36, 107, 253);
+    doc.rect(0, 38, pageWidth, 2.5, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(18);
+    doc.text('SALESFLOW 360 — Comprehensive User & Operations Guide', marginX, 16);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text(
+      `Workspace: ${tenantName}   |   Multi-Tenant POS, CRM, Split Payments, Customer Accounts & ERP`,
+      marginX,
+      24
+    );
+    doc.setFontSize(8.5);
+    doc.setTextColor(203, 213, 225);
+    doc.text(`Generated: ${new Date().toISOString().slice(0, 10)}   |   Offline-First & Zero-Cost Stack Edition`, marginX, 31);
+    y = 49;
+  };
+
+  const ensureSpace = (neededMm: number) => {
+    if (y + neededMm > pageHeight - 16) {
+      doc.addPage();
+      y = 18;
+    }
+  };
+
+  drawCoverHeader();
+
+  for (const section of APP_GUIDE_SECTIONS) {
+    ensureSpace(24);
+    // Section banner bar
+    doc.setFillColor(243, 246, 250);
+    doc.rect(marginX, y - 4.5, contentWidth, 7.5, 'F');
+    doc.setDrawColor(36, 107, 253);
+    doc.setLineWidth(0.7);
+    doc.line(marginX, y - 4.5, marginX, y + 3);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(16, 33, 61);
+    doc.text(section.title, marginX + 3, y + 0.5);
+    y += 7;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(51, 65, 85);
+    const introLines = doc.splitTextToSize(section.intro, contentWidth) as string[];
+    for (const line of introLines) {
+      ensureSpace(5);
+      doc.text(line, marginX, y);
+      y += 4.3;
+    }
+    y += 1.5;
+
+    for (const bullet of section.bullets) {
+      const wrapped = doc.splitTextToSize(bullet, contentWidth - 6) as string[];
+      ensureSpace(wrapped.length * 4.2 + 2);
+      doc.setFillColor(21, 184, 138);
+      doc.circle(marginX + 2, y - 1.1, 0.9, 'F');
+      doc.setFontSize(8.7);
+      doc.setTextColor(30, 41, 59);
+      wrapped.forEach((line, idx) => {
+        doc.text(line, marginX + 5.5, y);
+        y += idx === wrapped.length - 1 ? 4.6 : 4.1;
+      });
+    }
+    y += 4;
+  }
+
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setDrawColor(226, 232, 240);
+    doc.setLineWidth(0.3);
+    doc.line(marginX, pageHeight - 11, pageWidth - marginX, pageHeight - 11);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('SALESFLOW 360 — Complete Platform Reference Manual', marginX, pageHeight - 6.5);
+    doc.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 6.5, { align: 'right' });
+  }
+
+  return doc;
+}
+
+export function exportComprehensiveAppGuidePdf(tenantName?: string): void {
+  const doc = buildComprehensiveAppGuidePdf(tenantName);
+  doc.save('SALESFLOW-360-User-Guide.pdf');
+}

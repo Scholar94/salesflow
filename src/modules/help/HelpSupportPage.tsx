@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { collection, doc, getDocs, limit, query, setDoc, where } from 'firebase/firestore';
-import { BookOpen, HelpCircle, LifeBuoy, Plus } from 'lucide-react';
+import { BookOpen, FileDown, HelpCircle, LifeBuoy, Plus } from 'lucide-react';
 import { DEMO_TENANT_ID } from '../../constants/erp';
 import { db } from '../../database/firebase';
 import { localDb } from '../../offline/db';
+import { APP_GUIDE_SECTIONS, exportComprehensiveAppGuidePdf } from '../../services/documentService';
 import { useAppStore } from '../../store/useAppStore';
 import { SupportTicket } from '../../types/erp';
 import { formatDate, generateId } from '../../utils/calculations';
@@ -100,13 +101,23 @@ export const HelpSupportPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-xl font-bold text-[#10213D] dark:text-white">
-          Help Center, Knowledge Base & Support Tickets
-        </h1>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          Operational guides, troubleshooting FAQ, and direct platform support escalation
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-[#10213D] dark:text-white">
+            Help Center, Knowledge Base & Support Tickets
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Operational guides, troubleshooting FAQ, and direct platform support escalation
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => exportComprehensiveAppGuidePdf(activeTenant?.name)}
+          className="inline-flex items-center gap-2 rounded-lg bg-[#246BFD] px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+        >
+          <FileDown className="w-4 h-4" /> Download Comprehensive Guide (PDF)
+        </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -125,6 +136,18 @@ export const HelpSupportPage: React.FC = () => {
                 <p className="mt-1 text-slate-500 dark:text-slate-400 leading-relaxed pl-5">{item.a}</p>
               </div>
             ))}
+          </div>
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-slate-500">
+              Covers all {APP_GUIDE_SECTIONS.length} modules, split payments, customer wallets, receipts &amp; RBAC.
+            </span>
+            <button
+              type="button"
+              onClick={() => exportComprehensiveAppGuidePdf(activeTenant?.name)}
+              className="inline-flex items-center gap-1 text-[#246BFD] font-semibold hover:underline"
+            >
+              <FileDown className="w-3.5 h-3.5" /> Save Full Manual PDF
+            </button>
           </div>
         </div>
 
@@ -176,6 +199,46 @@ export const HelpSupportPage: React.FC = () => {
               <Plus className="w-3.5 h-3.5" /> Submit Ticket
             </button>
           </form>
+        </div>
+      </div>
+
+      {/* Complete 28-Section Platform Manual */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm font-bold text-[#10213D] dark:text-white">
+              Complete Application Guide ({APP_GUIDE_SECTIONS.length} Sections Included in PDF)
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Every module from POS, Split Payments, Customer Accounts &amp; CRM to Accounting, HR, Backups &amp; RBAC
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => exportComprehensiveAppGuidePdf(activeTenant?.name)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-xs font-semibold text-[#246BFD] hover:bg-slate-50 dark:hover:bg-slate-800"
+          >
+            <FileDown className="w-3.5 h-3.5" /> Export Complete Guide PDF
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          {APP_GUIDE_SECTIONS.map((sec) => (
+            <details
+              key={sec.title}
+              className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 p-3"
+            >
+              <summary className="cursor-pointer font-semibold text-[#10213D] dark:text-white">
+                {sec.title}
+              </summary>
+              <p className="mt-2 text-slate-600 dark:text-slate-300 leading-relaxed">{sec.intro}</p>
+              <ul className="mt-2 space-y-1 list-disc pl-4 text-slate-500 dark:text-slate-400">
+                {sec.bullets.map((b, idx) => (
+                  <li key={idx}>{b}</li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </div>
       </div>
 

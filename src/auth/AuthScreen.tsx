@@ -10,6 +10,7 @@ import {
 } from 'firebase/auth';
 import { ArrowRight, Building2, CheckCircle2, KeyRound, Play, ShieldCheck } from 'lucide-react';
 import {
+  ALL_APP_MODULES,
   BUSINESS_CATEGORIES,
   PACKAGE_TIERS,
   SUPPORTED_CURRENCIES,
@@ -51,7 +52,7 @@ export const AuthAndOnboardingScreen: React.FC<{ forceOnboarding?: boolean; onCa
   const [phone, setPhone] = useState('');
   const [bizEmail, setBizEmail] = useState('');
   const [primaryColor, setPrimaryColor] = useState('#246BFD');
-  const [packageTier, setPackageTier] = useState<PackageTier>('business');
+  const [packageTier, setPackageTier] = useState<PackageTier>('enterprise');
   const [inviteCode, setInviteCode] = useState('');
 
   const handleGoogleLogin = async () => {
@@ -117,7 +118,7 @@ export const AuthAndOnboardingScreen: React.FC<{ forceOnboarding?: boolean; onCa
         phone,
         email: bizEmail,
         primaryColor,
-        enabledModules: PACKAGE_TIERS[packageTier].modules,
+        enabledModules: [...ALL_APP_MODULES],
       });
       if (onCancelOnboarding) onCancelOnboarding();
     } catch (err) {
@@ -476,7 +477,7 @@ export const AuthAndOnboardingScreen: React.FC<{ forceOnboarding?: boolean; onCa
       <div className="lg:w-5/12 bg-[#10213D] text-white p-8 sm:p-12 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3">
-            <img src="/icon.svg" alt="SALESFLOW 360" className="w-10 h-10 rounded-lg" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="SALESFLOW 360" className="w-10 h-10 rounded-lg" />
             <span className="text-xl font-bold tracking-tight font-display">SALESFLOW 360</span>
           </div>
           <h1 className="mt-10 text-3xl sm:text-4xl font-bold leading-tight text-balance">

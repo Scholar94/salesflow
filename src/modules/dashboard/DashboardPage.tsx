@@ -12,10 +12,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ArrowUpRight, ShoppingCart, TrendingUp } from 'lucide-react';
+import { ArrowUpRight, LayoutGrid, ShoppingCart, TrendingUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { ALL_APP_MODULES, APP_MODULE_DIRECTORY } from '../../constants/erp';
 import { useAppStore } from '../../store/useAppStore';
-import { calculateProfitability, formatCurrency } from '../../utils/calculations';
+import { calculateProfitability, canAccessModule, formatCurrency } from '../../utils/calculations';
 
 type DateRangePreset =
   | 'today'
@@ -34,6 +35,8 @@ const CHART_COLORS = ['#246BFD', '#15B88A', '#10213D', '#F59E0B', '#6366F1', '#E
 export const DashboardPage: React.FC = () => {
   const {
     activeTenant,
+    activeMembership,
+    platformUser,
     activeBranchId,
     branches,
     sales,
@@ -45,6 +48,19 @@ export const DashboardPage: React.FC = () => {
     onlineOrders,
   } = useAppStore();
   const navigate = useNavigate();
+
+  const accessibleModules = useMemo(() => {
+    const enabledSet =
+      activeTenant?.modulesCustomized && activeTenant.enabledModules?.length
+        ? new Set<string>([...activeTenant.enabledModules, 'dashboard', 'settings', 'help'])
+        : new Set<string>(ALL_APP_MODULES);
+    return APP_MODULE_DIRECTORY.filter(
+      (m) =>
+        m.key !== 'dashboard' &&
+        enabledSet.has(m.key) &&
+        canAccessModule(m.key, activeMembership?.role, activeMembership?.permissions)
+    );
+  }, [activeTenant, activeMembership?.role, activeMembership?.permissions]);
 
   const [range, setRange] = useState<DateRangePreset>('30d');
   const [customStart, setCustomStart] = useState(() => new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10));
@@ -577,6 +593,61 @@ export const DashboardPage: React.FC = () => {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+          )}
+        </div>
+      </div>
+
+      {/* Complete Workspace Sections Directory */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-bold text-[#10213D] dark:text-white flex items-center gap-2">
+              <LayoutGrid className="w-4 h-4 text-[#246BFD]" />
+              Complete Workspace Sections ({accessibleModules.length + (platformUser?.isSuperAdmin ? 1 : 0)} Available)
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Direct access to every enabled department and operational module for your role
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {accessibleModules.map((mod) => (
+            <button
+              key={mod.key}
+              type="button"
+              onClick={() => navigate(mod.to)}
+              className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#246BFD] hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#10213D] dark:text-white group-hover:text-[#246BFD]">
+                  {mod.label}
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#246BFD] shrink-0" />
+              </div>
+              <div className="text-[10px] font-medium text-[#15B88A] mt-0.5">{mod.group}</div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                {mod.description}
+              </p>
+            </button>
+          ))}
+          {platformUser?.isSuperAdmin && (
+            <button
+              type="button"
+              onClick={() => navigate('/super-admin')}
+              className="text-left p-3.5 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20 hover:border-amber-500 transition-colors group"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                  Super Admin Console
+                </span>
+                <ArrowUpRight className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+              </div>
+              <div className="text-[10px] font-medium text-amber-600 mt-0.5">Platform Administration</div>
+              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 line-clamp-2">
+                Tenant lifecycle governance, tier controls &amp; support queue
+              </p>
+            </button>
           )}
         </div>
       </div>

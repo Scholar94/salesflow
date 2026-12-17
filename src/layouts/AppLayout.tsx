@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { OfflineIndicator, PWAInstallButton } from '../components/PWAComponents';
-import { DEMO_TENANT_ID, PACKAGE_TIERS, ROLE_DEFINITIONS } from '../constants/erp';
+import { ALL_APP_MODULES, DEMO_TENANT_ID, ROLE_DEFINITIONS } from '../constants/erp';
 import { auth } from '../database/firebase';
 import { resetDemoWorkspace } from '../services/demoSeed';
 import { saveTenantEntity } from '../services/erpService';
@@ -184,11 +184,10 @@ export const AppLayout: React.FC<{
     'Member';
 
   const allowedModules = useMemo(() => {
-    const tier = activeTenant?.packageTier || 'enterprise';
-    const base = activeTenant?.enabledModules?.length
-      ? activeTenant.enabledModules
-      : PACKAGE_TIERS[tier]?.modules || PACKAGE_TIERS.enterprise.modules;
-    return new Set([...base, 'dashboard', 'help']);
+    if (activeTenant?.modulesCustomized && activeTenant.enabledModules?.length) {
+      return new Set<string>([...activeTenant.enabledModules, 'dashboard', 'settings', 'help']);
+    }
+    return new Set<string>(ALL_APP_MODULES);
   }, [activeTenant]);
 
   const roleKey = (activeMembership?.role as RoleKey) || 'business_owner';
@@ -232,7 +231,7 @@ export const AppLayout: React.FC<{
       >
         <div className="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/icon.svg" alt="SALESFLOW 360" className="w-8 h-8 rounded-lg shrink-0" />
+            <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="SALESFLOW 360" className="w-8 h-8 rounded-lg shrink-0" />
             <span className="font-display font-bold text-base tracking-tight text-white truncate">
               SALESFLOW 360
             </span>
@@ -394,13 +393,15 @@ export const AppLayout: React.FC<{
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <PWAInstallButton compact />
 
-            <button
-              onClick={() => navigate('/pos')}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#15B88A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 transition-colors whitespace-nowrap shrink-0"
-            >
-              <ShoppingCart className="w-3.5 h-3.5" />
-              Quick POS
-            </button>
+            {canAccessModule('pos', activeMembership?.role, activeMembership?.permissions) && (
+              <button
+                onClick={() => navigate('/pos')}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#15B88A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600 transition-colors whitespace-nowrap shrink-0"
+              >
+                <ShoppingCart className="w-3.5 h-3.5" />
+                Quick POS
+              </button>
+            )}
 
             {!isDemoMode && (
               <button

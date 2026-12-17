@@ -2,10 +2,18 @@ import 'fake-indexeddb/auto';
 import fs from 'fs';
 import path from 'path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ALL_PAYMENT_PERMISSIONS, DEMO_TENANT_ID } from '../constants/erp';
+import {
+  ALL_APP_MODULES,
+  ALL_PAYMENT_PERMISSIONS,
+  APP_MODULE_DIRECTORY,
+  DEMO_TENANT_ID,
+  PACKAGE_TIERS,
+} from '../constants/erp';
 import { clearTenantLocalData, localDb } from '../offline/db';
 import { createTenantBackup, validateBackupFile } from '../services/backupService';
 import {
+  APP_GUIDE_SECTIONS,
+  buildComprehensiveAppGuidePdf,
   buildDetailedReceiptText,
   resolveSaleReceiptDetails,
 } from '../services/documentService';
@@ -1834,6 +1842,28 @@ describe('SALESFLOW 360 — Advanced Payment, Credit, Advance, Store Credit & Re
       expect(canAccessModule(mod, 'sales_rep')).toBe(false);
       expect(canAccessModule(mod, 'company_admin')).toBe(true);
       expect(canAccessModule(mod, 'business_owner')).toBe(true);
+    }
+  });
+
+  it('TEST 23: generates a valid multi-page A4 comprehensive user guide PDF covering all 28 sections', () => {
+    expect(APP_GUIDE_SECTIONS.length).toBeGreaterThanOrEqual(28);
+    const pdf = buildComprehensiveAppGuidePdf('Acme Demo Retail');
+    expect(pdf.getNumberOfPages()).toBeGreaterThanOrEqual(4);
+    const arr = pdf.output('arraybuffer');
+    expect(arr.byteLength).toBeGreaterThan(20000);
+  });
+
+  it('TEST 24: enables all 26 application modules across all package tiers while enforcing role-based boundaries', () => {
+    expect(ALL_APP_MODULES.length).toBe(26);
+    expect(APP_MODULE_DIRECTORY.length).toBe(ALL_APP_MODULES.length);
+    for (const tierKey of Object.keys(PACKAGE_TIERS) as Array<keyof typeof PACKAGE_TIERS>) {
+      for (const mod of ALL_APP_MODULES) {
+        expect(PACKAGE_TIERS[tierKey].modules).toContain(mod);
+      }
+    }
+    for (const mod of ALL_APP_MODULES) {
+      expect(canAccessModule(mod, 'business_owner')).toBe(true);
+      expect(canAccessModule(mod, 'company_admin')).toBe(true);
     }
   });
 });

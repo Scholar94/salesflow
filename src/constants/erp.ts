@@ -73,6 +73,70 @@ export const EXPENSE_CATEGORIES: ExpenseCategory[] = [
   'Other',
 ];
 
+export const ALL_APP_MODULES = [
+  'dashboard',
+  'pos',
+  'sales',
+  'storefront',
+  'crm',
+  'leads',
+  'pipeline',
+  'loyalty',
+  'products',
+  'inventory',
+  'suppliers',
+  'purchases',
+  'finance',
+  'customer_accounts',
+  'payments',
+  'reconciliation',
+  'accounting',
+  'employees',
+  'branches',
+  'reports',
+  'analytics',
+  'automations',
+  'backup',
+  'audit',
+  'settings',
+  'help',
+] as const;
+
+export const APP_MODULE_DIRECTORY: Array<{
+  key: (typeof ALL_APP_MODULES)[number];
+  label: string;
+  group: string;
+  to: string;
+  description: string;
+}> = [
+  { key: 'dashboard', label: 'Dashboard', group: 'Overview', to: '/', description: 'Executive KPIs, revenue charts & quick workspace launch' },
+  { key: 'pos', label: 'POS Terminal', group: 'Sales & POS', to: '/pos', description: 'Fast barcode checkout, split payments, customer summary & shifts' },
+  { key: 'sales', label: 'Sales & Invoices', group: 'Sales & POS', to: '/sales', description: 'Completed invoices, drafts/quotations, detailed receipts & refunds' },
+  { key: 'storefront', label: 'Online Storefront', group: 'Sales & POS', to: '/storefront', description: 'Customer web catalog, promo codes & manual order verification' },
+  { key: 'crm', label: 'Customers', group: 'CRM & Growth', to: '/crm', description: 'Customer 360 directory, CSV import, notes & credit profiles' },
+  { key: 'leads', label: 'Leads', group: 'CRM & Growth', to: '/leads', description: 'Inbound prospect capture, scoring & pipeline conversion' },
+  { key: 'pipeline', label: 'Sales Pipeline', group: 'CRM & Growth', to: '/pipeline', description: 'Drag-and-drop Kanban deal stages & weighted sales forecast' },
+  { key: 'loyalty', label: 'Loyalty & Rewards', group: 'CRM & Growth', to: '/loyalty', description: 'Bronze-to-Platinum tiers, points earning & POS redemptions' },
+  { key: 'products', label: 'Products & Catalog', group: 'Inventory & Supply', to: '/products', description: 'Multi-tier pricing, variants, expiry & barcode/QR labels' },
+  { key: 'inventory', label: 'Inventory & Stock', group: 'Inventory & Supply', to: '/inventory', description: 'Branch stock balances, cycle counts, transfers & alerts' },
+  { key: 'suppliers', label: 'Suppliers', group: 'Inventory & Supply', to: '/suppliers', description: 'Vendor directory, payment terms & supplier payables ledger' },
+  { key: 'purchases', label: 'Purchasing & GRN', group: 'Inventory & Supply', to: '/purchases', description: 'Purchase orders, Goods Received Notes & supplier returns' },
+  { key: 'finance', label: 'Finance & Cashbook', group: 'Finance & Teams', to: '/finance', description: 'Cash/bank balances, operating expenses & AR/AP overview' },
+  { key: 'customer_accounts', label: 'Customer Accounts', group: 'Finance & Teams', to: '/customer-accounts', description: 'Statements, multi-invoice debt collection, advances & store credit' },
+  { key: 'payments', label: 'Payments & Analytics', group: 'Finance & Teams', to: '/payments', description: '12 payment KPIs, 11 financial reports, custom methods & reversals' },
+  { key: 'reconciliation', label: 'Reconciliation', group: 'Finance & Teams', to: '/reconciliation', description: 'Manual bank/card reference verification & shift variance audit' },
+  { key: 'accounting', label: 'Accounting & Ledger', group: 'Finance & Teams', to: '/accounting', description: 'Double-entry journals, Chart of Accounts, Trial Balance & P&L' },
+  { key: 'employees', label: 'Employees & HR', group: 'Finance & Teams', to: '/employees', description: 'Staff invitations, 15-role RBAC, commissions, leave & payroll' },
+  { key: 'branches', label: 'Branches', group: 'Finance & Teams', to: '/branches', description: 'Multi-store locations, warehouses & branch revenue comparison' },
+  { key: 'reports', label: 'Reports & Exports', group: 'Intelligence & System', to: '/reports', description: 'Sales, P&L, valuation, AR/AP & staff reports in PDF/Excel/CSV' },
+  { key: 'analytics', label: 'Smart Analytics', group: 'Intelligence & System', to: '/analytics', description: 'Local demand forecasting, SKU velocity & anomaly checks' },
+  { key: 'automations', label: 'Automations', group: 'Intelligence & System', to: '/automations', description: 'Low-stock & overdue alerts plus WhatsApp/Email outreach' },
+  { key: 'backup', label: 'Backup & Restore', group: 'Intelligence & System', to: '/backup', description: 'Portable JSON full snapshots, CSV/Excel exports & restore' },
+  { key: 'audit', label: 'Audit & Diagnostics', group: 'Intelligence & System', to: '/audit', description: 'Immutable audit trail, offline sync queue & terminal registry' },
+  { key: 'settings', label: 'Settings', group: 'Intelligence & System', to: '/settings', description: 'Branding, overpayment/offline policies, modules, RBAC & GDPR/NDPA' },
+  { key: 'help', label: 'Help & Support', group: 'Intelligence & System', to: '/help', description: '28-section manual, downloadable Guide PDF & support tickets' },
+];
+
 export const PACKAGE_TIERS: Record<
   PackageTier,
   {
@@ -85,38 +149,26 @@ export const PACKAGE_TIERS: Record<
   starter: {
     label: 'Starter',
     audience: 'Single-store shops & micro-retailers',
-    modules: ['dashboard', 'pos', 'sales', 'products', 'crm', 'customer_accounts', 'inventory', 'reports', 'settings', 'help'],
-    description: 'Core POS, product catalog, customers, customer wallets/balances, basic stock tracking, and sales reports.',
+    modules: [...ALL_APP_MODULES],
+    description: 'Full 26-section suite ready out of the box for single-branch retail and rapid POS operations.',
   },
   professional: {
     label: 'Professional',
     audience: 'Growing commercial businesses',
-    modules: [
-      'dashboard', 'pos', 'sales', 'products', 'crm', 'customer_accounts', 'leads', 'pipeline',
-      'inventory', 'suppliers', 'purchases', 'finance', 'payments', 'employees', 'reports', 'settings', 'help',
-    ],
-    description: 'Adds CRM leads & Kanban pipeline, procurement, split/advance/store-credit payments, finance, and HR.',
+    modules: [...ALL_APP_MODULES],
+    description: 'Full 26-section suite with CRM pipeline, procurement, split/advance/store-credit payments, and HR.',
   },
   business: {
     label: 'Business',
     audience: 'Multi-branch retail & distribution',
-    modules: [
-      'dashboard', 'pos', 'sales', 'products', 'crm', 'customer_accounts', 'leads', 'pipeline',
-      'inventory', 'suppliers', 'purchases', 'finance', 'payments', 'reconciliation', 'accounting', 'employees',
-      'branches', 'loyalty', 'automations', 'storefront', 'reports', 'backup', 'settings', 'help',
-    ],
-    description: 'Adds multi-branch transfers, accounting statements, payment reconciliation, loyalty, storefront, and automations.',
+    modules: [...ALL_APP_MODULES],
+    description: 'Full 26-section suite with multi-branch transfers, accounting ledger, reconciliation, loyalty, and storefront.',
   },
   enterprise: {
     label: 'Enterprise',
     audience: 'Multi-company & franchised groups',
-    modules: [
-      'dashboard', 'pos', 'sales', 'products', 'crm', 'customer_accounts', 'leads', 'pipeline',
-      'inventory', 'suppliers', 'purchases', 'finance', 'payments', 'reconciliation', 'accounting', 'employees',
-      'branches', 'loyalty', 'automations', 'storefront', 'reports', 'analytics',
-      'backup', 'audit', 'settings', 'help',
-    ],
-    description: 'Full suite with consolidated BI, payment reconciliation, audit trails, custom workflows, and white-label controls.',
+    modules: [...ALL_APP_MODULES],
+    description: 'Complete 26-section enterprise suite with consolidated BI, reconciliation, audit trails, automations, and white-label controls.',
   },
 };
 

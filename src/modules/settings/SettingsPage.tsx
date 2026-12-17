@@ -1,14 +1,21 @@
 import React, { useState } from 'react';
 import { doc, setDoc } from 'firebase/firestore';
 import { Check, Download, ShieldCheck, Trash2, X } from 'lucide-react';
-import { DEMO_TENANT_ID, ROLE_DEFINITIONS, SUPPORTED_CURRENCIES } from '../../constants/erp';
+import {
+  ALL_APP_MODULES,
+  APP_MODULE_DIRECTORY,
+  DEMO_TENANT_ID,
+  PACKAGE_TIERS,
+  ROLE_DEFINITIONS,
+  SUPPORTED_CURRENCIES,
+} from '../../constants/erp';
 import { db } from '../../database/firebase';
 import { localDb } from '../../offline/db';
 import { downloadTenantBackupJson } from '../../services/backupService';
 import { appendAuditLog } from '../../services/erpService';
 import { enqueueSyncOperation } from '../../synchronization/syncEngine';
 import { useAppStore } from '../../store/useAppStore';
-import { OverpaymentPolicy, RoleKey, SupportTicket, Tenant } from '../../types/erp';
+import { OverpaymentPolicy, PackageTier, RoleKey, SupportTicket, Tenant } from '../../types/erp';
 import { generateId, hasRolePermission } from '../../utils/calculations';
 
 export const SettingsPage: React.FC = () => {
@@ -24,12 +31,18 @@ export const SettingsPage: React.FC = () => {
   const userName = activeMembership?.displayName || 'Admin';
   const canEditSettings = hasRolePermission(activeMembership?.role, 'system_settings', activeMembership?.permissions);
 
-  const [tab, setTab] = useState<'profile' | 'roles' | 'privacy'>('profile');
+  const [tab, setTab] = useState<'profile' | 'modules' | 'roles' | 'privacy'>('profile');
   const [policyModal, setPolicyModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [savedMsg, setSavedMsg] = useState('');
   const [error, setError] = useState('');
+  const [selectedTier, setSelectedTier] = useState<PackageTier>(activeTenant?.packageTier || 'enterprise');
+  const [selectedModules, setSelectedModules] = useState<string[]>(() =>
+    activeTenant?.modulesCustomized && activeTenant.enabledModules?.length
+      ? activeTenant.enabledModules
+      : [...ALL_APP_MODULES]
+  );
 
   const [form, setForm] = useState({
     name: activeTenant?.name || '',
@@ -110,6 +123,45 @@ export const SettingsPage: React.FC = () => {
     }
   };
 
+  const handleSaveModules = async (enableAll = false) => {
+    if (!activeTenant || !canEditSettings) return;
+    setError('');
+    setSavedMsg('');
+    const modulesToSave = enableAll
+      ? [...ALL_APP_MODULES]
+      : Array.from(new Set([...selectedModules, 'dashboard', 'settings', 'help']));
+    const isAllEnabled = ALL_APP_MODULES.every((m) => modulesToSave.includes(m));
+    const updated: Tenant = {
+      ...activeTenant,
+      packageTier: enableAll ? 'enterprise' : selectedTier,
+      enabledModules: modulesToSave,
+      modulesCustomized: !isAllEnabled,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      await localDb.tenants.put(updated);
+      if (!isDemoMode && activeTenant.id !== DEMO_TENANT_ID && firebaseUser?.emailVerified && navigator.onLine) {
+        await setDoc(doc(db, 'tenants', activeTenant.id), updated);
+      }
+      await appendAuditLog({
+        tenantId: activeTenant.id,
+        userId,
+        userName,
+        action: `Updated workspace modules (${modulesToSave.length}/${ALL_APP_MODULES.length} active)`.slice(0, 100),
+        entityType: 'tenant',
+        entityId: activeTenant.id,
+      });
+      if (enableAll) {
+        setSelectedTier('enterprise');
+        setSelectedModules([...ALL_APP_MODULES]);
+      }
+      await switchTenant(activeTenant.id);
+      setSavedMsg(`Active workspace sections updated (${modulesToSave.length} of ${ALL_APP_MODULES.length} enabled).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to update workspace modules.');
+    }
+  };
+
   const handleRequestDeletion = async () => {
     if (!activeTenant || !canEditSettings || deleteConfirm !== 'DELETE') return;
     const now = new Date().toISOString();
@@ -159,10 +211,11 @@ export const SettingsPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-1 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
           {(
             [
               ['profile', 'Business & Branding'],
+              ['modules', `Modules & Plan (${ALL_APP_MODULES.length})`],
               ['roles', 'Roles & Permissions'],
               ['privacy', 'Privacy & Compliance'],
             ] as const
@@ -328,6 +381,102 @@ export const SettingsPage: React.FC = () => {
             </button>
           </div>
         </form>
+      )}
+
+      {tab === 'modules' && (
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <h3 className="text-sm font-bold text-[#10213D] dark:text-white">
+                Workspace Plan &amp; All {ALL_APP_MODULES.length} Application Sections
+              </h3>
+              <p className="text-slate-500 mt-0.5">
+                Every core and advanced section is unlocked by default. Admins can verify or customize sidebar visibility per workspace while role permissions continue to govern staff access.
+              </p>
+            </div>
+            {canEditSettings && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => handleSaveModules(true)}
+                  className="px-3.5 py-2 rounded-lg bg-[#15B88A] text-white font-semibold hover:bg-emerald-600"
+                >
+                  Enable All {ALL_APP_MODULES.length} Sections
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSaveModules(false)}
+                  className="px-4 py-2 rounded-lg bg-[#246BFD] text-white font-semibold hover:bg-blue-700"
+                >
+                  Save Module Configuration
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {(Object.keys(PACKAGE_TIERS) as PackageTier[]).map((tKey) => {
+              const tier = PACKAGE_TIERS[tKey];
+              const active = selectedTier === tKey;
+              return (
+                <button
+                  key={tKey}
+                  type="button"
+                  disabled={!canEditSettings}
+                  onClick={() => setSelectedTier(tKey)}
+                  className={`text-left p-3.5 rounded-xl border transition-colors ${
+                    active
+                      ? 'border-[#246BFD] bg-blue-50/50 dark:bg-blue-950/20'
+                      : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                  }`}
+                >
+                  <div className="font-bold text-[#10213D] dark:text-white">{tier.label}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">{tier.audience}</div>
+                  <div className="text-[11px] text-[#15B88A] font-medium mt-1.5">
+                    {tier.modules.length} sections included
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            {APP_MODULE_DIRECTORY.map((mod) => {
+              const locked = mod.key === 'dashboard' || mod.key === 'settings' || mod.key === 'help';
+              const checked = locked || selectedModules.includes(mod.key);
+              return (
+                <label
+                  key={mod.key}
+                  className={`flex items-start gap-2.5 p-3 rounded-lg border ${
+                    checked
+                      ? 'border-blue-200 dark:border-blue-900 bg-blue-50/30 dark:bg-blue-950/10'
+                      : 'border-slate-200 dark:border-slate-800 opacity-70'
+                  } ${canEditSettings && !locked ? 'cursor-pointer' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={!canEditSettings || locked}
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedModules((prev) => Array.from(new Set([...prev, mod.key])));
+                      } else {
+                        setSelectedModules((prev) => prev.filter((k) => k !== mod.key));
+                      }
+                    }}
+                    className="mt-0.5"
+                  />
+                  <div className="min-w-0">
+                    <div className="font-semibold text-[#10213D] dark:text-white">
+                      {mod.label} <span className="text-[10px] text-slate-400 font-normal">· {mod.group}</span>
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{mod.description}</div>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+        </div>
       )}
 
       {tab === 'roles' && (

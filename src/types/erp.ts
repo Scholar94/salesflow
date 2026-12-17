@@ -152,6 +152,7 @@ export interface Tenant {
   allowNegativeStock?: boolean;
   supportAccessEnabled?: boolean;
   enabledModules?: string[];
+  modulesCustomized?: boolean;
   invoicePrefix?: string;
   accountingLockDate?: string;
   monthlyExpenseBudget?: number;
